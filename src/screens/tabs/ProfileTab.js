@@ -15,6 +15,7 @@ import Avatar from '../../components/Avatar';
 import Skeleton, { ProfileSkeleton } from '../../components/Skeleton';
 import Button from '../../components/Button';
 import StatCard from '../../components/StatCard';
+import PointsPill from '../../components/PointsPill';
 
 const { width: SW } = Dimensions.get('window');
 
@@ -214,6 +215,12 @@ const ProfileTab = () => {
               <Text style={s.followLabel}>Following</Text>
             </TouchableOpacity>
           </View>
+
+          {user ? (
+            <View style={{ alignItems: 'center', marginTop: 14 }}>
+              <PointsPill />
+            </View>
+          ) : null}
 
           <View style={s.infoRow}>
             {user?.mobile && (

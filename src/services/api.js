@@ -343,6 +343,11 @@ export const appAPI = {
     api.get('/api/app/version', { params: { current: currentVersion } }),
 };
 
+export const pointsAPI = {
+  get: () => api.get('/api/points'),
+  transactions: (limit = 50, offset = 0) => api.get('/api/points/transactions', { params: { limit, offset } }),
+};
+
 export const favoritesAPI = {
   ids: () => api.get('/api/favorites/ids'),
   addMatch: (matchId) => api.post(`/api/favorites/matches/${matchId}`),

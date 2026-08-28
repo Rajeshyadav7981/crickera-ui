@@ -15,6 +15,7 @@ import { useRequireAuth } from '../../hooks/useRequireAuth';
 import { COLORS, GRADIENTS, STATUS_CONFIG, FONTS } from '../../theme';
 import Icon from '../../components/Icon';
 import Avatar from '../../components/Avatar';
+import PointsPill from '../../components/PointsPill';
 import Skeleton, { MatchCardSkeleton, HorizontalSkeleton } from '../../components/Skeleton';
 import ConfirmModal from '../../components/ConfirmModal';
 import MatchCard from '../../components/MatchCard';
@@ -300,9 +301,12 @@ const HomeTab = () => {
                 <Text style={s.heroGreeting}>{greeting.text} <Icon name={greeting.iconName} size={16} color={COLORS.ACCENT} /></Text>
                 <Text style={s.heroName} numberOfLines={1}>{user?.first_name || 'Player'}</Text>
               </View>
-              <TouchableOpacity activeOpacity={0.7} onPress={navigateToProfile}>
-                <Avatar uri={user?.profile} name={user?.full_name || user?.first_name} size={42} color={COLORS.ACCENT} />
-              </TouchableOpacity>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                {user ? <PointsPill compact /> : null}
+                <TouchableOpacity activeOpacity={0.7} onPress={navigateToProfile}>
+                  <Avatar uri={user?.profile} name={user?.full_name || user?.first_name} size={42} color={COLORS.ACCENT} />
+                </TouchableOpacity>
+              </View>
             </View>
           </LinearGradient>
           {/* ── Search Bar ── */}
