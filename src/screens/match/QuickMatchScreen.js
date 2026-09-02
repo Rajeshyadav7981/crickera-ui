@@ -11,6 +11,7 @@ import { COLORS, FONTS } from '../../theme';
 import StepIndicator from '../../components/StepIndicator';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useToast } from '../../components/Toast';
+import { isInsufficientPoints, promptTopUp } from '../../utils/pointsPrompt';
 
 const PRIMARY = COLORS.ACCENT;
 const BG = COLORS.BG;
@@ -177,7 +178,8 @@ const QuickMatchScreen = ({ navigation }) => {
         teams: [teamA, teamB],
       });
     } catch (e) {
-      toast.error(e.response?.data?.detail || 'Failed to create match');
+      if (isInsufficientPoints(e)) promptTopUp(navigation, e.response?.data?.detail);
+      else toast.error(e.response?.data?.detail || 'Failed to create match');
     } finally {
       setCreating(false);
     }
@@ -815,6 +817,10 @@ const QuickMatchScreen = ({ navigation }) => {
           <Text style={styles.createBtnText}>Create Match & Start Toss</Text>
         )}
       </TouchableOpacity>
+      <View style={styles.costHint}>
+        <MaterialCommunityIcons name="circle-multiple" size={13} color="#FFD700" />
+        <Text style={styles.costHintText}>Uses 10 points to start</Text>
+      </View>
     </View>
   );
 
@@ -1067,6 +1073,8 @@ const styles = StyleSheet.create({
     alignItems: 'center', marginBottom: 20,
   },
   createBtnText: { fontFamily: FONTS.family, color: COLORS.TEXT, fontSize: 16, fontWeight: '700' },
+  costHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: -10, marginBottom: 18 },
+  costHintText: { fontFamily: FONTS.family, fontSize: 12, color: COLORS.TEXT_MUTED, fontWeight: '600' },
 
   /* Bottom nav */
   bottomBar: {

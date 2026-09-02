@@ -68,6 +68,7 @@ import FollowersListScreen from '../screens/profile/FollowersListScreen';
 import MyStatsScreen from '../screens/profile/MyStatsScreen';
 import SettingsScreen from '../screens/profile/SettingsScreen';
 import HelpScreen from '../screens/profile/HelpScreen';
+import WalletScreen from '../screens/profile/WalletScreen';
 import HashtagFeedScreen from '../screens/community/HashtagFeedScreen';
 import PointsTableScreen from '../screens/tournament/PointsTableScreen';
 import LeaderboardScreen from '../screens/tournament/LeaderboardScreen';
@@ -236,6 +237,7 @@ const AppNavigator = () => {
         <Stack.Screen name="MyStats" component={MyStatsScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
         <Stack.Screen name="Help" component={HelpScreen} />
+        <Stack.Screen name="Wallet" component={WalletScreen} options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="UsernameSetup" component={UsernameSetupScreen} options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="UserPublicProfile" component={UserPublicProfileScreen} />
         <Stack.Screen name="FollowersList" component={FollowersListScreen} options={{ animation: 'slide_from_right' }} />

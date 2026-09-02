@@ -8,6 +8,7 @@ import { matchesAPI } from '../../services/api';
 import { COLORS, FONTS } from '../../theme';
 import StepIndicator from '../../components/StepIndicator';
 import { useToast } from '../../components/Toast';
+import { isInsufficientPoints, promptTopUp } from '../../utils/pointsPrompt';
 
 const TOSS_COLORS = {
   primary: COLORS.ACCENT,
@@ -62,7 +63,8 @@ const TossScreen = ({ navigation, route }) => {
         teams,
       });
     } catch (e) {
-      toast.error(e.response?.data?.detail || 'Failed');
+      if (isInsufficientPoints(e)) promptTopUp(navigation, e.response?.data?.detail);
+      else toast.error(e.response?.data?.detail || 'Failed');
     } finally {
       setLoading(false);
     }

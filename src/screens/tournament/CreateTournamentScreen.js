@@ -14,6 +14,7 @@ import BackButton from '../../components/BackButton';
 import CurrentLocationButton from '../../components/CurrentLocationButton';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useToast } from '../../components/Toast';
+import { isInsufficientPoints, promptTopUp } from '../../utils/pointsPrompt';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
@@ -250,7 +251,8 @@ const CreateTournamentScreen = ({ navigation }) => {
         existingTeams: [],
       });
     } catch (e) {
-      toast.error('Failed', e.response?.data?.detail || 'Failed to create tournament');
+      if (isInsufficientPoints(e)) promptTopUp(navigation, e.response?.data?.detail);
+      else toast.error('Failed', e.response?.data?.detail || 'Failed to create tournament');
     } finally {
       setLoading(false);
     }
@@ -548,6 +550,10 @@ const CreateTournamentScreen = ({ navigation }) => {
 
       {/* ===== FIXED BOTTOM BUTTON ===== */}
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 16 }]}>
+        <View style={styles.costHint}>
+          <MaterialCommunityIcons name="circle-multiple" size={13} color="#FFD700" />
+          <Text style={styles.costHintText}>Uses 100 points to create</Text>
+        </View>
         <TouchableOpacity
           style={styles.createBtn}
           onPress={handleCreate}
@@ -844,6 +850,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
+  costHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 10 },
+  costHintText: { fontFamily: FONTS.family, fontSize: 12, color: COLORS.TEXT_MUTED, fontWeight: '600' },
 
   /* ── Location autocomplete ── */
   locationDropdown: {

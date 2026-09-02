@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { pointsAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, FONTS } from '../theme';
@@ -13,31 +13,22 @@ import { COLORS, FONTS } from '../theme';
  */
 const PointsPill = ({ compact = false, onPress }) => {
   const { user } = useAuth();
-  const [data, setData] = useState({ balance: user?.points ?? null, costs: null });
+  const navigation = useNavigation();
+  const [balanceState, setBalanceState] = useState(user?.points ?? null);
 
   useFocusEffect(useCallback(() => {
     let alive = true;
     pointsAPI.get()
-      .then((r) => { if (alive) setData({ balance: r.data?.balance ?? 0, costs: r.data?.costs || null }); })
+      .then((r) => { if (alive) setBalanceState(r.data?.balance ?? 0); })
       .catch(() => {});
     return () => { alive = false; };
   }, []));
 
-  const balance = data.balance != null ? data.balance : (user?.points ?? 0);
+  const balance = balanceState != null ? balanceState : (user?.points ?? 0);
 
   const handlePress = () => {
     if (onPress) return onPress();
-    const c = data.costs || {};
-    Alert.alert(
-      'Your Points',
-      `You have ${balance} points.\n\n` +
-      `Points are spent to create and start games:\n` +
-      `• Start a match — ${c.match ?? 10} pts\n` +
-      `• Create a tournament — ${c.tournament ?? 100} pts\n` +
-      `• Start a tournament match — ${c.scheduled_match ?? 5} pts\n\n` +
-      `Top-ups are coming soon.`,
-      [{ text: 'Got it' }],
-    );
+    navigation.navigate('Wallet');
   };
 
   return (
