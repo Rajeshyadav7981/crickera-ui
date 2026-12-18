@@ -81,7 +81,7 @@ const TournamentsTab = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const requireAuth = useRequireAuth();
-  const { location: userLocation } = useLocation(true);
+  useLocation(true);
 
   // Tab state
   const [activeTab, setActiveTab] = useState('tournaments');
@@ -189,7 +189,7 @@ const TournamentsTab = () => {
       setTournLoadingMore(false);
       setTournRefreshing(false);
     }
-  }, [tournFilter, tournSearch, userLocation]);
+  }, [tournFilter, tournSearch]);
 
   /* ── Fetch Matches (paginated) ── */
   const fetchMatches = useCallback(async (reset = false) => {
@@ -226,26 +226,37 @@ const TournamentsTab = () => {
       setMatchLoadingMore(false);
       setMatchRefreshing(false);
     }
-  }, [matchFilter, matchSearch, userLocation]);
+  }, [matchFilter, matchSearch]);
 
   /* ── Initial load on focus — only refetch if stale (>60s) ── */
   const lastFetchRef = useRef(0);
   const dataLoadedRef = useRef(false);
+
+  const fetchTournamentsRef = useRef(fetchTournaments);
+  fetchTournamentsRef.current = fetchTournaments;
+  const fetchMatchesRef = useRef(fetchMatches);
+  fetchMatchesRef.current = fetchMatches;
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
+  const matchesFetchedAtRef = useRef(0);
+
+  const loadMatchesIfStale = useCallback(() => {
+    if (Date.now() - matchesFetchedAtRef.current <= 60000) return;
+    matchesFetchedAtRef.current = Date.now();
+    matchOffsetRef.current = 0;
+    matchHasMoreRef.current = true;
+    fetchMatchesRef.current(true);
+  }, []);
 
   useFocusEffect(useCallback(() => {
     const now = Date.now();
     const isStale = !dataLoadedRef.current || now - lastFetchRef.current > 60000;
     if (!isStale) return;
 
-    // Kick off the network calls IMMEDIATELY (don't wait for animations to
-    // finish) so the API round-trip overlaps with the tab-switch frame.
-    // The heavier follow-ups (teams map, live strip) can wait for idle.
     tournOffsetRef.current = 0;
     tournHasMoreRef.current = true;
-    matchOffsetRef.current = 0;
-    matchHasMoreRef.current = true;
-    fetchTournaments(true);
-    fetchMatches(true);
+    fetchTournamentsRef.current(true);
+    if (activeTabRef.current === 'matches') loadMatchesIfStale();
     lastFetchRef.current = now;
     dataLoadedRef.current = true;
 
@@ -253,43 +264,31 @@ const TournamentsTab = () => {
       loadLiveData();
     });
     return () => task.cancel();
-  }, []));
+  }, [loadMatchesIfStale]));
+
+  useEffect(() => {
+    if (activeTab === 'matches') loadMatchesIfStale();
+  }, [activeTab, loadMatchesIfStale]);
 
   /* ── Re-fetch when filter changes ── */
+  const tournFilterReady = useRef(false);
   useEffect(() => {
+    if (!tournFilterReady.current) { tournFilterReady.current = true; return; }
     tournOffsetRef.current = 0;
     tournHasMoreRef.current = true;
     fetchTournaments(true);
   }, [tournFilter]);
 
+  const matchFilterReady = useRef(false);
   useEffect(() => {
+    if (!matchFilterReady.current) { matchFilterReady.current = true; return; }
+    matchesFetchedAtRef.current = Date.now();
     matchOffsetRef.current = 0;
     matchHasMoreRef.current = true;
     fetchMatches(true);
   }, [matchFilter]);
 
-  const hasLocationOnceRef = useRef(false);
-  useEffect(() => {
-    if (!userLocation || hasLocationOnceRef.current) return;
-    hasLocationOnceRef.current = true;
-    if (!tournSearch.trim() && tournFilter === 'All') {
-      tournOffsetRef.current = 0;
-      tournHasMoreRef.current = true;
-      fetchTournaments(true);
-    }
-    if (!matchSearch.trim() && matchFilter === 'All') {
-      matchOffsetRef.current = 0;
-      matchHasMoreRef.current = true;
-      fetchMatches(true);
-    }
-  }, [userLocation, tournSearch, tournFilter, matchSearch, matchFilter, fetchTournaments, fetchMatches]);
-
   /* ── Debounced search ── */
-  // Use refs to always call the latest fetch function (avoids stale closure in setTimeout)
-  const fetchTournamentsRef = useRef(fetchTournaments);
-  fetchTournamentsRef.current = fetchTournaments;
-  const fetchMatchesRef = useRef(fetchMatches);
-  fetchMatchesRef.current = fetchMatches;
 
   const handleTournSearchChange = (text) => {
     setTournSearch(text);

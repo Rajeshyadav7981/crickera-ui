@@ -15,7 +15,7 @@ const CHART_SLOT_WIDTH = Math.max(26, Math.floor((SCREEN_WIDTH - 50) / CHART_WIN
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
-import api, { matchesAPI, scoringAPI, teamsAPI } from '../../services/api';
+import api, { matchesAPI, scoringAPI } from '../../services/api';
 import matchWS from '../../services/websocket';
 import { COLORS, FONTS } from '../../theme';
 import { isAvatarKey } from '../../constants/avatars';
@@ -57,8 +57,15 @@ const MatchDetailScreen = ({ navigation, route }) => {
   // (which reads `match`, `scorecard`, etc.) stays untouched.
   const matchQ = useMatch(matchId);
   const scQ = useScorecard(matchId);
-  const liveQ = useLiveState(matchId);
-  const bcastQ = useBroadcast(matchId);
+  const matchStatus = matchQ.data?.status;
+  const needsLive = !!matchStatus && !['completed', 'upcoming', 'scheduled'].includes(matchStatus);
+  const needsBroadcast = !!matchStatus && matchStatus !== 'completed';
+  const liveQ = useLiveState(matchId, { enabled: !!matchId && needsLive });
+  const bcastQ = useBroadcast(matchId, { enabled: !!matchId && needsBroadcast });
+  const needsLiveRef = useRef(needsLive);
+  needsLiveRef.current = needsLive;
+  const needsBroadcastRef = useRef(needsBroadcast);
+  needsBroadcastRef.current = needsBroadcast;
   const { invalidateLive, invalidateInnings, invalidateMatch } = useMatchInvalidators(matchId);
 
   const [match, setMatch] = useState(null);
@@ -188,8 +195,8 @@ const MatchDetailScreen = ({ navigation, route }) => {
     // First focus: hooks already fired. Subsequent focuses: nudge them to refetch
     // (cached data stays visible — keepPreviousData prevents a loading flash).
     matchQ.refetch();
-    liveQ.refetch();
-    bcastQ.refetch();
+    if (needsLiveRef.current) liveQ.refetch();
+    if (needsBroadcastRef.current) bcastQ.refetch();
 
     if (passedTeams) {
       const m = {};
@@ -256,24 +263,9 @@ const MatchDetailScreen = ({ navigation, route }) => {
 
   // Load squads when match loads
   useEffect(() => {
-    if (match) loadSquads(match);
-  }, [match?.id]);
+    if (match && visitedTabs[3]) loadSquads(match);
+  }, [match?.id, visitedTabs[3]]);
 
-  useEffect(() => {
-    if (passedTeams || !match?.team_a_id || !match?.team_b_id) return;
-    let cancelled = false;
-    Promise.all([
-      teamsAPI.get(match.team_a_id).catch(() => null),
-      teamsAPI.get(match.team_b_id).catch(() => null),
-    ]).then(([a, b]) => {
-      if (cancelled) return;
-      const m = {};
-      if (a?.data) m[a.data.id] = a.data;
-      if (b?.data) m[b.data.id] = b.data;
-      setTeamMap(m);
-    });
-    return () => { cancelled = true; };
-  }, [passedTeams, match?.team_a_id, match?.team_b_id]);
 
   // Load scorecard + commentary when data is available.
   // On first load, default activeInnings to the LATEST innings (current / most recent)

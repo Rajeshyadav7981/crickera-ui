@@ -5,6 +5,27 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { pointsAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, FONTS } from '../theme';
+import { getDataVersion } from '../utils/dataVersion';
+
+const FRESH_MS = 60000;
+const cache = { userId: null, balance: null, at: 0, version: -1, pending: null };
+
+const loadBalance = (userId) => {
+  const fresh = cache.userId === userId && cache.version === getDataVersion() && Date.now() - cache.at < FRESH_MS;
+  if (fresh) return Promise.resolve(cache.balance);
+  if (cache.pending && cache.userId === userId) return cache.pending;
+  const version = getDataVersion();
+  cache.userId = userId;
+  cache.pending = pointsAPI.get()
+    .then((r) => {
+      cache.balance = r.data?.balance ?? 0;
+      cache.at = Date.now();
+      cache.version = version;
+      return cache.balance;
+    })
+    .finally(() => { cache.pending = null; });
+  return cache.pending;
+};
 
 /**
  * Compact wallet chip showing the user's points balance. Refreshes whenever the
@@ -18,11 +39,11 @@ const PointsPill = ({ compact = false, onPress }) => {
 
   useFocusEffect(useCallback(() => {
     let alive = true;
-    pointsAPI.get()
-      .then((r) => { if (alive) setBalanceState(r.data?.balance ?? 0); })
+    loadBalance(user?.id)
+      .then((balance) => { if (alive) setBalanceState(balance); })
       .catch(() => {});
     return () => { alive = false; };
-  }, []));
+  }, [user?.id]));
 
   const balance = balanceState != null ? balanceState : (user?.points ?? 0);
 
