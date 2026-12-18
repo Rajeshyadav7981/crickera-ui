@@ -7,6 +7,7 @@ import { tournamentsAPI } from '../../services/api';
 import { COLORS, FONTS } from '../../theme';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Skeleton from '../../components/Skeleton';
+import AdSlot from '../../components/AdSlot';
 
 const QUALIFY_BG = COLORS.ACCENT_SOFT;
 const QUALIFY_BORDER = COLORS.ACCENT_SOFT_BORDER;
@@ -290,6 +291,7 @@ const PointsTableScreen = ({ route }) => {
           </View>
         )}
 
+        <AdSlot placement="table" />
         <View style={{ height: 40 }} />
       </ScrollView>
     </View>

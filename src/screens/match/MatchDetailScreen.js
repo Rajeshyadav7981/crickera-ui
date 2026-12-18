@@ -29,6 +29,7 @@ import Avatar from '../../components/Avatar';
 import PlayerAvatar from '../../components/PlayerAvatar';
 import StepIndicator from '../../components/StepIndicator';
 import Skeleton from '../../components/Skeleton';
+import AdSlot from '../../components/AdSlot';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useMatch, useScorecard, useLiveState, useSquad, useBroadcast, useMatchInvalidators } from '../../hooks/useMatchData';
 
@@ -1400,6 +1401,7 @@ const MatchDetailScreen = ({ navigation, route }) => {
             )}
           </View>
 
+          <AdSlot placement="match" />
           <View style={{ height: insets.bottom + 30 }} />
         </ScrollView>
 

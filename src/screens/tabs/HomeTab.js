@@ -17,6 +17,7 @@ import { COLORS, GRADIENTS, STATUS_CONFIG, FONTS } from '../../theme';
 import Icon from '../../components/Icon';
 import Avatar from '../../components/Avatar';
 import PointsPill from '../../components/PointsPill';
+import AdSlot from '../../components/AdSlot';
 import Skeleton, { MatchCardSkeleton, HorizontalSkeleton } from '../../components/Skeleton';
 import ConfirmModal from '../../components/ConfirmModal';
 import MatchCard from '../../components/MatchCard';
@@ -502,6 +503,7 @@ const HomeTab = () => {
             </View>
           )}
 
+          <AdSlot placement="home" />
           <View style={{ height: 30 }} />
         </ScrollView>
       </Animated.View>

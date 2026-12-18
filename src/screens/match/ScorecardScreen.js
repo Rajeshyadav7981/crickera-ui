@@ -13,6 +13,7 @@ import Icon from '../../components/Icon';
 import Avatar from '../../components/Avatar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Skeleton from '../../components/Skeleton';
+import AdSlot from '../../components/AdSlot';
 import ConfirmModal from '../../components/ConfirmModal';
 import ManhattanChart from '../../components/charts/ManhattanChart';
 import FallOfWicketsChart from '../../components/charts/FallOfWicketsChart';
@@ -722,6 +723,7 @@ const ScorecardScreen = ({ navigation, route }) => {
             ))}
           </View>
         )}
+        <AdSlot placement="scorecard" />
       </ScrollView>
 
       <ConfirmModal
