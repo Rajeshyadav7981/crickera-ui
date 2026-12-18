@@ -18,6 +18,7 @@ import Icon from '../../components/Icon';
 import Avatar from '../../components/Avatar';
 import PointsPill from '../../components/PointsPill';
 import AdSlot from '../../components/AdSlot';
+import { getDataVersion } from '../../utils/dataVersion';
 import Skeleton, { MatchCardSkeleton, HorizontalSkeleton } from '../../components/Skeleton';
 import ConfirmModal from '../../components/ConfirmModal';
 import MatchCard from '../../components/MatchCard';
@@ -113,9 +114,8 @@ const HomeTab = () => {
   };
 
   const lastFetchRef = useRef(0);
-  // Short throttle so rapid tab-switches don't spam the API, but short
-  // enough that returning to Home after ending a match always refreshes.
-  const REFRESH_INTERVAL = 3000;
+  const REFRESH_INTERVAL = 60000;
+  const seenVersionRef = useRef(getDataVersion());
 
   const fetchData = useCallback(async (force = false) => {
     // Skip "my data" for guest users — they see only nearby + empty prompts
@@ -230,7 +230,9 @@ const HomeTab = () => {
   useFocusEffect(useCallback(() => {
     const task = InteractionManager.runAfterInteractions(() => {
       refreshLocation();
-      fetchData(true);
+      const changed = seenVersionRef.current !== getDataVersion();
+      seenVersionRef.current = getDataVersion();
+      fetchData(changed);
     });
     return () => task.cancel();
   }, [fetchData, refreshLocation]));

@@ -2,6 +2,7 @@ import axios from 'axios';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { getSecureItem, setSecureItem, removeAuthItems } from './tokenStorage';
+import { markDataChanged } from '../utils/dataVersion';
 
 // API URL configuration
 // Resolution order:
@@ -110,7 +111,10 @@ const getRefreshedToken = () => {
 };
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if ((response.config?.method || 'get').toLowerCase() !== 'get') markDataChanged();
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config || {};
     // Don't try to refresh if we're already retrying, or if the failed request

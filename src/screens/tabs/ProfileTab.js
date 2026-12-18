@@ -17,6 +17,7 @@ import Skeleton, { ProfileSkeleton } from '../../components/Skeleton';
 import Button from '../../components/Button';
 import StatCard from '../../components/StatCard';
 import PointsPill from '../../components/PointsPill';
+import { getDataVersion } from '../../utils/dataVersion';
 
 const { width: SW } = Dimensions.get('window');
 
@@ -54,12 +55,17 @@ const ProfileTab = () => {
   };
 
   const statsLoadedRef = useRef(false);
+  const meVersionRef = useRef(-1);
+  const meFetchedAtRef = useRef(0);
   useFocusEffect(useCallback(() => {
     const task = InteractionManager.runAfterInteractions(() => {
-      // Always pull fresh user so follower/following counts + profile photo
-      // reflect changes made elsewhere (e.g. following someone from another
-      // screen). This is cheap — a single /me round-trip.
-      refreshUser?.().catch(() => {});
+      // Refresh the user after any change made in the app, or once a minute.
+      const stale = meVersionRef.current !== getDataVersion() || Date.now() - meFetchedAtRef.current > 60000;
+      if (stale) {
+        meVersionRef.current = getDataVersion();
+        meFetchedAtRef.current = Date.now();
+        refreshUser?.().catch(() => {});
+      }
       // Heavy stats only need to load once per mount.
       if (!statsLoadedRef.current) {
         loadStats();
