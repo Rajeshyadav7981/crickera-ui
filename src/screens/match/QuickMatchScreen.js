@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  ActivityIndicator, TextInput, Platform, Modal, FlatList, InteractionManager,
+  ActivityIndicator, TextInput, Platform, Modal, FlatList,
 } from 'react-native';
+import { InteractionManager } from '../../utils/interactionManager';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { matchesAPI, teamsAPI, venuesAPI } from '../../services/api';
@@ -12,6 +13,7 @@ import StepIndicator from '../../components/StepIndicator';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useToast } from '../../components/Toast';
 import { isInsufficientPoints, promptTopUp } from '../../utils/pointsPrompt';
+import { useCostHint } from '../../hooks/useCostHint';
 
 const PRIMARY = COLORS.ACCENT;
 const BG = COLORS.BG;
@@ -39,6 +41,7 @@ const PITCH_TYPES = ['Turf', 'Cement', 'Matting', 'Artificial'];
 
 const QuickMatchScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const costHint = useCostHint('match', 'start');
   const toast = useToast();
   useAuthGate('create a match');
 
@@ -817,10 +820,12 @@ const QuickMatchScreen = ({ navigation }) => {
           <Text style={styles.createBtnText}>Create Match & Start Toss</Text>
         )}
       </TouchableOpacity>
-      <View style={styles.costHint}>
-        <MaterialCommunityIcons name="circle-multiple" size={13} color="#FFD700" />
-        <Text style={styles.costHintText}>Uses 10 points to start</Text>
-      </View>
+      {costHint ? (
+        <View style={styles.costHint}>
+          <MaterialCommunityIcons name="circle-multiple" size={13} color={COLORS.ACCENT_LIGHT} />
+          <Text style={styles.costHintText}>{costHint}</Text>
+        </View>
+      ) : null}
     </View>
   );
 

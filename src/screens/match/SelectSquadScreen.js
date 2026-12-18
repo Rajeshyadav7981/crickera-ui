@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator,
-  InteractionManager,
 } from 'react-native';
+import { InteractionManager } from '../../utils/interactionManager';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { matchesAPI, teamsAPI } from '../../services/api';
 import { COLORS, FONTS } from '../../theme';

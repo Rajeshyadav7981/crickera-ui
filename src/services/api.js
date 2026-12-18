@@ -345,7 +345,23 @@ export const appAPI = {
 
 export const pointsAPI = {
   get: () => api.get('/api/points'),
+  overview: () => api.get('/api/points/overview'),
   transactions: (limit = 50, offset = 0) => api.get('/api/points/transactions', { params: { limit, offset } }),
+  startAd: () => api.post('/api/points/ads/sessions'),
+  completeAd: (nonce) => api.post(`/api/points/ads/sessions/${encodeURIComponent(nonce)}/complete`),
+};
+
+export const paymentsAPI = {
+  // idempotencyKey: one key per purchase attempt, so a retry on a flaky network
+  // returns the same order instead of opening a second one.
+  createOrder: (kind, itemId, idempotencyKey) =>
+    api.post(
+      '/api/payments/orders',
+      { kind, item_id: itemId },
+      idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined
+    ),
+  getOrder: (orderId) => api.get(`/api/payments/orders/${orderId}`),
+  confirmDemo: (orderId) => api.post(`/api/payments/orders/${orderId}/demo-confirm`),
 };
 
 export const favoritesAPI = {

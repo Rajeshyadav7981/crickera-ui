@@ -37,7 +37,7 @@ const PointsPill = ({ compact = false, onPress }) => {
       onPress={handlePress}
       style={[s.pill, compact && s.compact]}
     >
-      <MaterialCommunityIcons name="circle-multiple" size={compact ? 15 : 17} color={COLORS.GOLD} />
+      <MaterialCommunityIcons name="circle-multiple" size={compact ? 15 : 17} color={COLORS.ACCENT_LIGHT} />
       <Text style={[s.num, compact && s.numCompact]}>{balance}</Text>
       {!compact && <Text style={s.lbl}>pts</Text>}
     </TouchableOpacity>
@@ -52,16 +52,16 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,215,0,0.10)',
+    backgroundColor: COLORS.ACCENT_SOFT,
     borderWidth: 1,
-    borderColor: 'rgba(255,215,0,0.28)',
+    borderColor: COLORS.ACCENT_SOFT_BORDER,
   },
   compact: { paddingHorizontal: 10, paddingVertical: 5, gap: 5 },
   num: {
     fontFamily: FONTS.family,
     fontSize: 15,
     fontWeight: '900',
-    color: COLORS.GOLD,
+    color: COLORS.ACCENT_LIGHT,
     fontVariant: ['tabular-nums'],
   },
   numCompact: { fontSize: 13.5 },
@@ -69,7 +69,7 @@ const s = StyleSheet.create({
     fontFamily: FONTS.family,
     fontSize: 11,
     fontWeight: '700',
-    color: 'rgba(255,215,0,0.7)',
+    color: COLORS.ACCENT_LIGHT, opacity: 0.75,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
   },

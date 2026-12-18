@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Animated,
-  InteractionManager,
 } from 'react-native';
+import { InteractionManager } from '../../utils/interactionManager';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { playersAPI, usersAPI } from '../../services/api';

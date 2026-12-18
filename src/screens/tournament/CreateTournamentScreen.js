@@ -15,6 +15,7 @@ import CurrentLocationButton from '../../components/CurrentLocationButton';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useToast } from '../../components/Toast';
 import { isInsufficientPoints, promptTopUp } from '../../utils/pointsPrompt';
+import { useCostHint } from '../../hooks/useCostHint';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
@@ -162,6 +163,7 @@ const calStyles = StyleSheet.create({
 
 const CreateTournamentScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const costHint = useCostHint('tournament', 'create');
   useAuthGate('create a tournament');
   const toast = useToast();
 
@@ -550,10 +552,12 @@ const CreateTournamentScreen = ({ navigation }) => {
 
       {/* ===== FIXED BOTTOM BUTTON ===== */}
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 16 }]}>
-        <View style={styles.costHint}>
-          <MaterialCommunityIcons name="circle-multiple" size={13} color="#FFD700" />
-          <Text style={styles.costHintText}>Uses 100 points to create</Text>
-        </View>
+        {costHint ? (
+          <View style={styles.costHint}>
+            <MaterialCommunityIcons name="circle-multiple" size={13} color={COLORS.ACCENT_LIGHT} />
+            <Text style={styles.costHintText}>{costHint}</Text>
+          </View>
+        ) : null}
         <TouchableOpacity
           style={styles.createBtn}
           onPress={handleCreate}

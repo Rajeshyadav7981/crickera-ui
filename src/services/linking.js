@@ -55,6 +55,7 @@ export const linkingConfig = {
         path: 'player/:playerId',
         parse: { playerId: Number },
       },
+      Wallet: 'wallet',
     },
   },
 };

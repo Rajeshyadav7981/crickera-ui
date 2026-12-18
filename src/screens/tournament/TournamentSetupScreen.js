@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  ActivityIndicator, TextInput, InteractionManager,
+  ActivityIndicator, TextInput,
 } from 'react-native';
+import { InteractionManager } from '../../utils/interactionManager';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { tournamentsAPI, teamsAPI } from '../../services/api';

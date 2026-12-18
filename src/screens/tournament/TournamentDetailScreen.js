@@ -2,8 +2,9 @@ import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Platform,
   ActivityIndicator, RefreshControl, Animated, Share, Dimensions,
-  Modal, TextInput, KeyboardAvoidingView, InteractionManager,
+  Modal, TextInput, KeyboardAvoidingView,
 } from 'react-native';
+import { InteractionManager } from '../../utils/interactionManager';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
@@ -120,6 +121,40 @@ const TournamentDetailScreen = ({ navigation, route }) => {
   const [adminBusy, setAdminBusy] = useState(false);
 
   const activeTabIdx = TABS.indexOf(activeTab);
+
+  const { tournament, teams, matches, stages: tournamentStages } = data || {};
+  const stages = tournamentStages || [];
+  const matchesSafe = matches || [];
+
+  const loadStandings = async () => {
+    if (standings) return;
+    setStandingsLoading(true);
+    try {
+      const res = await tournamentsAPI.standings(tournamentId);
+      setStandings(res.data?.standings || res.data || []);
+    } catch (_) {}
+    setStandingsLoading(false);
+  };
+
+  const loadStageStandings = async (stageId) => {
+    if (stageStandings[stageId]) return;
+    setStandingsLoading(true);
+    try {
+      const res = await tournamentsAPI.stageStandings(tournamentId, stageId);
+      setStageStandings(prev => ({ ...prev, [stageId]: res.data?.groups || [] }));
+    } catch (_) {}
+    setStandingsLoading(false);
+  };
+
+  const loadLeaderboard = async () => {
+    if (leaderboard) return;
+    setStatsLoading(true);
+    try {
+      const res = await tournamentsAPI.leaderboard(tournamentId);
+      setLeaderboard(res.data);
+    } catch (_) {}
+    setStatsLoading(false);
+  };
 
   const switchToTab = useCallback((idx) => {
     if (idx < 0 || idx >= TABS.length) return;
@@ -270,36 +305,6 @@ const TournamentDetailScreen = ({ navigation, route }) => {
     }
   };
 
-  const loadStandings = async () => {
-    if (standings) return;
-    setStandingsLoading(true);
-    try {
-      const res = await tournamentsAPI.standings(tournamentId);
-      setStandings(res.data?.standings || res.data || []);
-    } catch (_) {}
-    setStandingsLoading(false);
-  };
-
-  const loadStageStandings = async (stageId) => {
-    if (stageStandings[stageId]) return;
-    setStandingsLoading(true);
-    try {
-      const res = await tournamentsAPI.stageStandings(tournamentId, stageId);
-      setStageStandings(prev => ({ ...prev, [stageId]: res.data?.groups || [] }));
-    } catch (_) {}
-    setStandingsLoading(false);
-  };
-
-  const loadLeaderboard = async () => {
-    if (leaderboard) return;
-    setStatsLoading(true);
-    try {
-      const res = await tournamentsAPI.leaderboard(tournamentId);
-      setLeaderboard(res.data);
-    } catch (_) {}
-    setStatsLoading(false);
-  };
-
   useFocusEffect(useCallback(() => { load(); }, [tournamentId]));
 
   const handleShare = async () => {
@@ -312,10 +317,6 @@ const TournamentDetailScreen = ({ navigation, route }) => {
       });
     } catch (_) {}
   };
-
-  const { tournament, teams, matches, stages: tournamentStages } = data || {};
-  const stages = tournamentStages || [];
-  const matchesSafe = matches || [];
 
   /* ─── categorise matches (memoized — must be before early returns) ─── */
   const liveMatches = useMemo(() => matchesSafe.filter((m) => m.status === 'live'), [matchesSafe]);

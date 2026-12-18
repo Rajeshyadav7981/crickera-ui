@@ -1,9 +1,10 @@
 import React, { useState, useCallback, useRef, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ActivityIndicator, RefreshControl,
-  InteractionManager, Modal, ScrollView, TextInput, TouchableOpacity,
+Modal, ScrollView, TextInput, TouchableOpacity,
   KeyboardAvoidingView, Platform,
 } from 'react-native';
+import { InteractionManager } from '../../utils/interactionManager';
 import { FlashList } from '@shopify/flash-list';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

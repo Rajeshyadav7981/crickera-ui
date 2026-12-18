@@ -1,8 +1,9 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Image,
-  RefreshControl, ActivityIndicator, Animated, Dimensions, InteractionManager, Keyboard,
+  RefreshControl, ActivityIndicator, Animated, Dimensions,Keyboard,
 } from 'react-native';
+import { InteractionManager } from '../../utils/interactionManager';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';

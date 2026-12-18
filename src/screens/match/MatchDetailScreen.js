@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator,
-  Animated, Share, Dimensions, InteractionManager, ImageBackground,
+  Animated, Share, Dimensions,ImageBackground,
 } from 'react-native';
+import { InteractionManager } from '../../utils/interactionManager';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;

@@ -2,8 +2,9 @@ import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   ActivityIndicator, RefreshControl, TextInput,
-  Dimensions, Animated, InteractionManager,
+  Dimensions, Animated,
 } from 'react-native';
+import { InteractionManager } from '../../utils/interactionManager';
 import { Image as ExpoImage } from 'expo-image';
 import { FlashList } from '@shopify/flash-list';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
