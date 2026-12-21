@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 
 const prefix = Linking.createURL('/');
@@ -65,6 +66,10 @@ export const linkingConfig = {
 //   - App installed: Android App Links open the app directly
 //   - App not installed: Browser shows a branded download page
 
-export const getMatchLink = (matchId) => `${SHARE_BASE}/share/match/${matchId}`;
-export const getScorecardLink = (matchId) => `${SHARE_BASE}/share/match/${matchId}/scorecard`;
-export const getTournamentLink = (tournamentId) => `${SHARE_BASE}/share/tournament/${tournamentId}`;
+const LINK_BASE = Platform.OS === 'web' && !process.env.EXPO_PUBLIC_SHARE_BASE_URL && typeof window !== 'undefined'
+  ? window.location.origin
+  : `${SHARE_BASE}/share`;
+
+export const getMatchLink = (matchId) => `${LINK_BASE}/match/${matchId}`;
+export const getScorecardLink = (matchId) => `${LINK_BASE}/match/${matchId}/scorecard`;
+export const getTournamentLink = (tournamentId) => `${LINK_BASE}/tournament/${tournamentId}`;

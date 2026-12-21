@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator,
-  Animated, Share, Dimensions,ImageBackground,
+  Animated, Dimensions,ImageBackground,
 } from 'react-native';
 import { InteractionManager } from '../../utils/interactionManager';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -30,6 +30,8 @@ import PlayerAvatar from '../../components/PlayerAvatar';
 import StepIndicator from '../../components/StepIndicator';
 import Skeleton from '../../components/Skeleton';
 import AdSlot from '../../components/AdSlot';
+import { useToast } from '../../components/Toast';
+import { shareContent } from '../../utils/share';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useMatch, useScorecard, useLiveState, useSquad, useBroadcast, useMatchInvalidators } from '../../hooks/useMatchData';
 
@@ -49,6 +51,7 @@ const getBallKind = (ball) => {
 
 const MatchDetailScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
+  const toast = useToast();
   const { user } = useAuth();
   const { matchId } = route.params;
   const passedTeams = route.params.teams;
@@ -489,10 +492,11 @@ const MatchDetailScreen = ({ navigation, route }) => {
       const tA = getTeamShort(match?.team_a_id);
       const tB = getTeamShort(match?.team_b_id);
       const link = getMatchLink(matchId);
-      await Share.share({
+      const result = await shareContent({
         message: `${tA} vs ${tB} - Match on CRIXONE\n${link}`,
         url: link,
       });
+      if (result === 'copied') toast.success('Link copied');
     } catch (e) {}
   }, [match?.team_a_id, match?.team_b_id, matchId]);
 

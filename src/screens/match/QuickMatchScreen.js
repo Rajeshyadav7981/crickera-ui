@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   ActivityIndicator, TextInput, Platform, Modal, FlatList,
@@ -8,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { matchesAPI, teamsAPI, venuesAPI } from '../../services/api';
 import { useAuthGate } from '../../hooks/useRequireAuth';
+import { takeCreatedTeam } from '../../utils/createdTeam';
 import { COLORS, FONTS } from '../../theme';
 import StepIndicator from '../../components/StepIndicator';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -84,6 +86,17 @@ const QuickMatchScreen = ({ navigation }) => {
     });
     return () => task.cancel();
   }, []);
+
+  const createForRef = useRef(null);
+  useFocusEffect(useCallback(() => {
+    const slot = createForRef.current;
+    const team = takeCreatedTeam();
+    if (!slot || !team) return;
+    createForRef.current = null;
+    if (slot === 'A') setTeamA(team); else setTeamB(team);
+    setTeamSearch('');
+    loadTeams();
+  }, []));
 
   const teamSearchDebounce = useRef(null);
   const teamSearchMounted = useRef(false);
@@ -345,10 +358,14 @@ const QuickMatchScreen = ({ navigation }) => {
           {/* Create new team */}
           <TouchableOpacity
             style={styles.createTeamRow}
-            onPress={() => { setSelectingFor(null); navigation.navigate('CreateTeam', {}); }}
+            onPress={() => {
+              createForRef.current = selectingFor;
+              setSelectingFor(null);
+              navigation.navigate('CreateTeam', { prefillName: teamSearch.trim() });
+            }}
           >
             <View style={styles.createTeamIcon}><Text style={{ color: COLORS.TEXT, fontWeight: '700', fontSize: 14 }}>+</Text></View>
-            <Text style={styles.createTeamText}>Create New Team</Text>
+            <Text style={styles.createTeamText}>{teamSearch.trim() ? `Create team "${teamSearch.trim()}"` : 'Create New Team'}</Text>
           </TouchableOpacity>
 
           {teamsLoading ? (

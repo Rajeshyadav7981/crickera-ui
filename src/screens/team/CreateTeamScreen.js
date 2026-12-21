@@ -11,6 +11,7 @@ import BackButton from '../../components/BackButton';
 import CurrentLocationButton from '../../components/CurrentLocationButton';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useToast } from '../../components/Toast';
+import { setCreatedTeam } from '../../utils/createdTeam';
 
 const TEAM_COLORS = [COLORS.SUCCESS, COLORS.ACCENT_DARK, COLORS.DANGER, '#F9A825', '#7B1FA2', '#FF6D00', '#00695C', '#0097A7', '#E91E63'];
 
@@ -21,7 +22,7 @@ const CreateTeamScreen = ({ navigation, route }) => {
   const tournamentId = route.params?.tournamentId;
   const editingTeamId = route.params?.teamId || null;
   const isEditMode = !!editingTeamId;
-  const [name, setName] = useState('');
+  const [name, setName] = useState(route.params?.prefillName || '');
   const [shortName, setShortName] = useState('');
   const [color, setColor] = useState(COLORS.SUCCESS);
   const [homeGround, setHomeGround] = useState('');
@@ -81,6 +82,7 @@ const CreateTeamScreen = ({ navigation, route }) => {
         if (tournamentId) {
           await tournamentsAPI.addTeam(tournamentId, res.data.id);
         }
+        setCreatedTeam(res.data);
         toast.success('Team created', `Code: ${res.data.team_code}`, 4500);
         navigation.replace('TeamDetail', { teamId: res.data.id });
       }

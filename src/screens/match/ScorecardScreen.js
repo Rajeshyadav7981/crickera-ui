@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Share,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator,
 } from 'react-native';
 import { InteractionManager } from '../../utils/interactionManager';
 import { useFocusEffect } from '@react-navigation/native';
@@ -18,6 +18,7 @@ import ConfirmModal from '../../components/ConfirmModal';
 import ManhattanChart from '../../components/charts/ManhattanChart';
 import FallOfWicketsChart from '../../components/charts/FallOfWicketsChart';
 import { useToast } from '../../components/Toast';
+import { shareContent } from '../../utils/share';
 
 
 const PRIMARY = COLORS.ACCENT;
@@ -132,10 +133,11 @@ const ScorecardScreen = ({ navigation, route }) => {
       const pom = data.top_performers?.player_of_match;
       const pomLine = pom ? `\nPlayer of the Match: ${pom.player_name}` : '';
       const link = getScorecardLink(matchId);
-      await Share.share({
+      const result = await shareContent({
         message: `Match Summary\n${data.result || ''}\n${scores}${pomLine}\n${link}`,
         url: link,
       });
+      if (result === 'copied') toast.success('Summary copied');
     } catch (e) {}
   }, [data, matchId]);
 
