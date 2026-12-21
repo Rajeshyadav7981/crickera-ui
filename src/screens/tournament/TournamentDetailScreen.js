@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Platform,
-  ActivityIndicator, RefreshControl, Animated, Dimensions,
+  ActivityIndicator, RefreshControl, Animated, Dimensions, useWindowDimensions,
   Modal, TextInput, KeyboardAvoidingView,
 } from 'react-native';
 import { InteractionManager } from '../../utils/interactionManager';
@@ -86,6 +86,7 @@ const formatOversLabel = (overs) => {
 
 /* ─── main component ─── */
 const TournamentDetailScreen = ({ navigation, route }) => {
+  const { width: SCREEN_WIDTH } = useWindowDimensions();
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const { tournamentId } = route.params;
@@ -1738,7 +1739,7 @@ const TournamentDetailScreen = ({ navigation, route }) => {
           {TABS.map((tab, i) => (
             <TouchableOpacity
               key={tab}
-              style={styles.tab}
+              style={[styles.tab, { width: SCREEN_WIDTH / TABS.length }]}
               onPress={() => switchToTab(i)}
               onLayout={(e) => { tabItemLayouts.current[i] = e.nativeEvent.layout; }}
               activeOpacity={0.7}

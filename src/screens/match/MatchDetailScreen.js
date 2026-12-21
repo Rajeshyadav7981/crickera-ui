@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator,
-  Animated, Dimensions,ImageBackground,
+  Animated, Dimensions, ImageBackground, useWindowDimensions,
 } from 'react-native';
 import { InteractionManager } from '../../utils/interactionManager';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -50,6 +50,7 @@ const getBallKind = (ball) => {
 };
 
 const MatchDetailScreen = ({ navigation, route }) => {
+  const { width: SCREEN_WIDTH } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const { user } = useAuth();
@@ -815,7 +816,7 @@ const MatchDetailScreen = ({ navigation, route }) => {
           {TABS.map((tab, i) => (
             <TouchableOpacity
               key={tab}
-              style={st.tab}
+              style={[st.tab, { width: SCREEN_WIDTH / TABS.length }]}
               onPress={() => switchTab(i)}
               onLayout={(e) => { tabLayouts.current[i] = e.nativeEvent.layout; }}
               activeOpacity={0.7}
