@@ -17,7 +17,7 @@ const PRODUCTION_URL = 'https://crixone.in';
 const LOCAL_PORT = 7981;
 
 const getLocalBaseUrl = () => {
-  if (Platform.OS === 'web') return `http://localhost:${LOCAL_PORT}`;
+  if (Platform.OS === 'web') return `http://${window.location.hostname}:${LOCAL_PORT}`;
   const hostUri =
     Constants.expoConfig?.hostUri ||
     Constants.manifest?.debuggerHost ||
