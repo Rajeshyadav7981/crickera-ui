@@ -186,10 +186,20 @@ const TournamentDetailScreen = ({ navigation, route }) => {
       switchToTab(newIdx);
     }
   }, [activeTab, switchToTab]);
+  const tabPagerEndRef = useRef(onTabPagerMomentumEnd);
+  tabPagerEndRef.current = onTabPagerMomentumEnd;
+  const tabPagerEndTimer = useRef(null);
 
   const onTabPagerScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { x: tabScrollX } } }],
-    { useNativeDriver: false },
+    {
+      useNativeDriver: false,
+      listener: Platform.OS === 'web' ? (e) => {
+        const x = e.nativeEvent.contentOffset.x;
+        clearTimeout(tabPagerEndTimer.current);
+        tabPagerEndTimer.current = setTimeout(() => tabPagerEndRef.current?.({ nativeEvent: { contentOffset: { x } } }), 150);
+      } : undefined,
+    },
   );
 
   const tabIndicatorX = tabScrollX.interpolate({
