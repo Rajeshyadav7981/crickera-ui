@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator,
-  Animated, Dimensions, ImageBackground, useWindowDimensions,
+  Animated, Dimensions, ImageBackground, useWindowDimensions, Platform,
 } from 'react-native';
 import { InteractionManager } from '../../utils/interactionManager';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -410,9 +410,18 @@ const MatchDetailScreen = ({ navigation, route }) => {
   }, [scorecard, loadScorecard, scrollTabIntoView, markContentReady]);
 
   // Sync tab index when user swipes the pager
+  const pagerEndRef = useRef(null);
+  const pagerEndTimer = useRef(null);
   const onPagerScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-    { useNativeDriver: false },
+    {
+      useNativeDriver: false,
+      listener: Platform.OS === 'web' ? (e) => {
+        const x = e.nativeEvent.contentOffset.x;
+        clearTimeout(pagerEndTimer.current);
+        pagerEndTimer.current = setTimeout(() => pagerEndRef.current?.({ nativeEvent: { contentOffset: { x } } }), 150);
+      } : undefined,
+    },
   );
 
   const onPagerMomentumEnd = useCallback((e) => {
@@ -429,6 +438,7 @@ const MatchDetailScreen = ({ navigation, route }) => {
     }
     isUserSwiping.current = false;
   }, [activeTab, scorecard, loadScorecard, scrollTabIntoView, markContentReady]);
+  pagerEndRef.current = onPagerMomentumEnd;
 
   // Animated tab indicator position (follows swipe smoothly)
   const indicatorTranslateX = scrollX.interpolate({
