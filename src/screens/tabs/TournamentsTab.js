@@ -2,7 +2,7 @@ import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   ActivityIndicator, RefreshControl, TextInput,
-  Dimensions, Animated,
+  Dimensions, Animated, useWindowDimensions,
 } from 'react-native';
 import { InteractionManager } from '../../utils/interactionManager';
 import { Image as ExpoImage } from 'expo-image';
@@ -82,6 +82,7 @@ const TournamentsTab = () => {
   const navigation = useNavigation();
   const requireAuth = useRequireAuth();
   useLocation(true);
+  const { width: SCREEN_WIDTH } = useWindowDimensions();
 
   // Tab state
   const [activeTab, setActiveTab] = useState('tournaments');

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, TextInput,
-  RefreshControl, Animated, Dimensions,
+  RefreshControl, Animated, Dimensions, useWindowDimensions,
 } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -22,6 +22,7 @@ const TABS = [
 ];
 
 const FavoritesScreen = () => {
+  const { width: SCREEN_W } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const { user } = useAuth();
@@ -209,6 +210,7 @@ const FavoritesScreen = () => {
           style={[
             s.tabIndicator,
             {
+              width: (SCREEN_W - 40) / 2,
               transform: [{
                 translateX: indicatorAnim.interpolate({
                   inputRange: [0, 1],

@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Modal, ActivityIndicator,
-  Dimensions, Animated,Platform, TextInput,
+  Dimensions, Animated, Platform, TextInput, useWindowDimensions,
 } from 'react-native';
 import { InteractionManager } from '../../utils/interactionManager';
 import { useFocusEffect } from '@react-navigation/native';
@@ -97,6 +97,7 @@ const WICKET_ICONS = {
 };
 
 const LiveScoringScreen = ({ navigation, route }) => {
+  const { width: SCREEN_WIDTH } = useWindowDimensions();
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -995,7 +996,7 @@ const LiveScoringScreen = ({ navigation, route }) => {
     </View>
   );
 
-  const runBtnSize = (SCREEN_WIDTH - 24 - 36) / 4; // 4 columns with gaps
+  const runBtnSize = Math.min(110, (SCREEN_WIDTH - 24 - 36) / 4); // 4 columns with gaps
 
   return (
     <View style={s.container}>
