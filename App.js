@@ -58,19 +58,12 @@ export default function App() {
 const styles = StyleSheet.create({
   webWrapper: {
     flex: 1,
-    backgroundColor: '#000000',
-    alignItems: 'center',
+    backgroundColor: '#0D0D0D',
   },
   mobileFrame: {
     flex: 1,
     width: '100%',
-    maxWidth: 430,
     backgroundColor: '#0D0D0D',
     overflow: 'hidden',
-    shadowColor: '#E53935',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 30,
-    elevation: 10,
   },
 });
