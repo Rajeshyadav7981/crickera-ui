@@ -15,6 +15,14 @@ import AppNavigator from './src/navigation/AppNavigator';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  const style = document.createElement('style');
+  style.textContent = 'html,body{background:#0D0D0D;overscroll-behavior:none}html,body,#root{height:100dvh}';
+  document.head.appendChild(style);
+  const theme = document.querySelector('meta[name="theme-color"]') || document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'theme-color' }));
+  theme.content = '#0D0D0D';
+}
+
 const StatusBarWithTheme = () => {
   const { isDark } = useThemeContext();
   return <StatusBar style={isDark ? 'light' : 'dark'} />;
