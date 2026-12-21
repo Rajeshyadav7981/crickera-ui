@@ -22,6 +22,7 @@ export const linkingConfig = {
     `${SHARE_BASE}/share`,
   ],
   config: {
+    initialRouteName: 'MainTabs',
     screens: {
       MainTabs: {
         screens: {
