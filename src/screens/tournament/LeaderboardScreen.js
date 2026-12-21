@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  RefreshControl, ActivityIndicator,Share,
+  RefreshControl, ActivityIndicator,
 } from 'react-native';
 import { InteractionManager } from '../../utils/interactionManager';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -9,6 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tournamentsAPI } from '../../services/api';
 import { COLORS, FONTS } from '../../theme';
 import Skeleton from '../../components/Skeleton';
+import { useToast } from '../../components/Toast';
+import { shareContent } from '../../utils/share';
 
 /* ─── design tokens ─── */
 const ORANGE = '#F97316';
@@ -188,6 +190,7 @@ const HighestScoreCard = ({ data: s }) => (
 const LeaderboardScreen = ({ route }) => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const toast = useToast();
   const { tournamentId } = route.params;
 
   const [activeTab, setActiveTab] = useState('Batting');
@@ -303,10 +306,11 @@ const LeaderboardScreen = ({ route }) => {
     try {
       const { getTournamentLink } = require('../../services/linking');
       const link = getTournamentLink(tournamentId);
-      await Share.share({
+      const result = await shareContent({
         message: `Check out the leaderboard on CRIXONE\n${link}`,
         url: link,
       });
+      if (result === 'copied') toast.success('Link copied');
     } catch (_) {}
   };
 

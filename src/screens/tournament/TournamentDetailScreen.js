@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Platform,
-  ActivityIndicator, RefreshControl, Animated, Share, Dimensions,
+  ActivityIndicator, RefreshControl, Animated, Dimensions,
   Modal, TextInput, KeyboardAvoidingView,
 } from 'react-native';
 import { InteractionManager } from '../../utils/interactionManager';
@@ -20,6 +20,7 @@ import Avatar from '../../components/Avatar';
 import ConfirmModal from '../../components/ConfirmModal';
 import FavoriteButton from '../../components/FavoriteButton';
 import { useToast } from '../../components/Toast';
+import { shareContent } from '../../utils/share';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const PRIMARY = COLORS.ACCENT;
@@ -311,10 +312,11 @@ const TournamentDetailScreen = ({ navigation, route }) => {
     try {
       const { getTournamentLink } = require('../../services/linking');
       const link = getTournamentLink(tournamentId);
-      await Share.share({
+      const result = await shareContent({
         message: `Check out ${data?.tournament?.name || 'this tournament'} on CRIXONE\n${link}`,
         url: link,
       });
+      if (result === 'copied') toast.success('Link copied');
     } catch (_) {}
   };
 
