@@ -114,7 +114,7 @@ const ProfileTab = () => {
             </View>
             <Text style={s.guestTitle}>Welcome to CRIXONE</Text>
             <Text style={s.guestSub}>
-              Sign in to create matches, track your stats, build teams, and connect with the cricket community.
+              Sign in to create matches, track your stats, and build teams.
             </Text>
 
             <Button
@@ -140,7 +140,6 @@ const ProfileTab = () => {
               { icon: 'trophy', label: 'Organize tournaments & leaderboards' },
               { icon: 'team', label: 'Build teams and invite players' },
               { icon: 'stats', label: 'Track your career stats' },
-              { icon: 'community', label: 'Post & discuss in the community' },
             ].map((f, i) => (
               <View key={i} style={s.guestFeatureRow}>
                 <View style={s.guestFeatureIconWrap}>
