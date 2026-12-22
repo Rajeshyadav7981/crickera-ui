@@ -20,6 +20,8 @@ const ICON_MAP = {
   tournaments: { set: 'mci', name: 'trophy-outline', activeName: 'trophy' },
   community: { set: 'mci', name: 'account-group-outline', activeName: 'account-group' },
   profile: { set: 'mci', name: 'account-outline', activeName: 'account' },
+  saved: { set: 'mci', name: 'heart-outline', activeName: 'heart' },
+  plus: { set: 'mci', name: 'plus' },
 
   // Quick actions
   cricket: { set: 'mci', name: 'cricket' },

@@ -6,6 +6,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { initHaptics } from './src/utils/haptics';
 import queryClient from './src/hooks/useQueryClient';
 import { ThemeProvider, useThemeContext } from './src/context/ThemeContext';
+import { COLORS } from './src/theme';
 import { AuthProvider } from './src/context/AuthContext';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { ToastProvider } from './src/components/Toast';
@@ -17,10 +18,10 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
   const style = document.createElement('style');
-  style.textContent = 'html,body{background:#0D0D0D;overscroll-behavior:none}html,body,#root{height:100dvh}input,textarea,select{outline:none}';
+  style.textContent = 'html,body{background:' + COLORS.BG + ';overscroll-behavior:none}html,body,#root{height:100dvh}input,textarea,select{outline:none}';
   document.head.appendChild(style);
   const theme = document.querySelector('meta[name="theme-color"]') || document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'theme-color' }));
-  theme.content = '#0D0D0D';
+  theme.content = COLORS.BG;
 }
 
 const StatusBarWithTheme = () => {
@@ -66,12 +67,12 @@ export default function App() {
 const styles = StyleSheet.create({
   webWrapper: {
     flex: 1,
-    backgroundColor: '#0D0D0D',
+    backgroundColor: COLORS.BG,
   },
   mobileFrame: {
     flex: 1,
     width: '100%',
-    backgroundColor: '#0D0D0D',
+    backgroundColor: COLORS.BG,
     overflow: 'hidden',
   },
 });

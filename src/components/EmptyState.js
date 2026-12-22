@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     marginTop: 20, backgroundColor: COLORS.ACCENT,
     paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12,
   },
-  actionText: { fontFamily: FONTS.family, fontSize: 14, fontWeight: '700', color: COLORS.TEXT },
+  actionText: { fontFamily: FONTS.family, fontSize: 14, fontWeight: '700', color: '#fff' },
 });
 
 export default React.memo(EmptyState);

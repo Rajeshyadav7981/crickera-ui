@@ -1,391 +1,184 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ImageBackground, StyleSheet, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, FONTS } from '../theme';
+import { COLORS, GRADIENTS, BANNERS, FONTS } from '../theme';
+import { ui } from '../styles/shared';
 import { getAvatar } from '../constants/avatars';
+import { statusKind, fmtDay, fmtDateRange, fmtMoney, fmtKm, fmtOvers } from '../utils/matchFormat';
 import FavoriteButton from './FavoriteButton';
+import StatusPill from './StatusPill';
 
-const fmtDate = (d) => {
-  if (!d) return null;
-  try {
-    return new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
-  } catch { return null; }
+const TYPE_LABEL = { league_knockout: 'League + Knockout', league: 'League', knockout: 'Knockout' };
+const ROLE_LABEL = { organized: 'You organise', played: "You're playing", both: 'Organise + play' };
+const DIAGONAL = { start: { x: 0, y: 0 }, end: { x: 1, y: 1 } };
+
+const describe = (t) => {
+  const kind = statusKind(t.status);
+  const preset = getAvatar(t.banner_url);
+  const total = t.matches_total || 0;
+  const played = t.matches_completed || 0;
+  return {
+    kind,
+    preset,
+    image: !preset && t.banner_url ? t.banner_url : null,
+    colors: preset?.colors || BANNERS[(t.id || 0) % BANNERS.length],
+    icon: preset?.icon || 'trophy-variant',
+    place: [t.venue_name || t.venue_city || t.location, fmtKm(t.distance_km)].filter(Boolean).join(' · '),
+    dates: fmtDateRange(t.start_date, t.end_date),
+    format: t.overs_per_match ? `T${t.overs_per_match}` : null,
+    prize: fmtMoney(t.prize_pool),
+    total, played,
+    pct: total ? Math.min(100, Math.round((played / total) * 100)) : 0,
+    pill: kind === 'live' ? 'LIVE' : kind === 'completed' ? 'COMPLETED' : kind === 'draft' ? 'DRAFT' : (fmtDay(t.start_date) || 'UPCOMING').toUpperCase(),
+  };
 };
 
-const fmtDateRange = (start, end) => {
-  if (!start && !end) return null;
-  const s = fmtDate(start), e = fmtDate(end);
-  if (s && e && s !== e) return `${s} – ${e}`;
-  return s || e || null;
+const Emblem = ({ d, size }) => (
+  <LinearGradient colors={d.colors} {...DIAGONAL} style={[s.emblem, { width: size, height: size, borderRadius: size * 0.3 }]}>
+    {d.image ? <Image source={{ uri: d.image }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      : d.preset?.emoji ? <Text style={{ fontSize: size * 0.5 }}>{d.preset.emoji}</Text>
+        : <MaterialCommunityIcons name={d.icon} size={size * 0.5} color="#fff" />}
+  </LinearGradient>
+);
+
+const Progress = ({ pct, onDark }) => (
+  <View style={[s.bar, onDark && s.barOnDark]}>
+    <View style={[s.barFill, onDark && s.barFillOnDark, { width: `${pct}%` }]} />
+  </View>
+);
+
+const Tags = ({ t, d }) => {
+  const tags = [d.format, TYPE_LABEL[t.tournament_type], d.prize ? `${d.prize} prize` : null, ROLE_LABEL[t.role]].filter(Boolean);
+  return tags.length ? (
+    <View style={s.tags}>{tags.map((x) => <StatusPill key={x} label={x.toUpperCase()} tone="info" />)}</View>
+  ) : null;
 };
 
-const fmtMoney = (n) => {
-  if (n == null || Number(n) === 0) return null;
-  const v = Number(n);
-  if (v >= 100000) return `₹${(v / 100000).toFixed(v % 100000 === 0 ? 0 : 1)}L`;
-  if (v >= 1000) return `₹${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k`;
-  return `₹${v}`;
-};
+const Row = ({ t, d }) => (
+  <View style={s.row}>
+    <Emblem d={d} size={54} />
+    <View style={s.rowBody}>
+      <View style={s.rowHead}>
+        <Text style={[ui.title, s.flex]} numberOfLines={2}>{t.name || 'Untitled tournament'}</Text>
+        <StatusPill label={d.pill} tone={d.kind} dot={d.kind === 'live'} />
+      </View>
+      <Text style={ui.meta} numberOfLines={1}>
+        {[d.place, d.kind === 'upcoming' ? null : d.dates, d.total ? `${d.played}/${d.total} matches` : null].filter(Boolean).join(' · ') || t.organizer_name || `#${t.tournament_code}`}
+      </Text>
+      <Tags t={t} d={d} />
+    </View>
+  </View>
+);
 
-const fmtKm = (n) => {
-  if (n == null) return null;
-  const v = Number(n);
-  if (Number.isNaN(v)) return null;
-  return `${v < 10 ? v.toFixed(1) : Math.round(v)} km`;
-};
+const Tile = ({ t, d }) => (
+  <>
+    <LinearGradient colors={d.colors} {...DIAGONAL} style={s.banner}>
+      {d.image ? <Image source={{ uri: d.image }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+      <StatusPill label={d.pill} tone="glass" dot={d.kind === 'live'} />
+      {t.distance_km != null ? <StatusPill label={fmtKm(t.distance_km)} tone="glass" /> : null}
+      <View style={s.bannerIcon}><MaterialCommunityIcons name={d.icon} size={20} color={COLORS.ACCENT} /></View>
+    </LinearGradient>
+    <View style={s.tileBody}>
+      <Text style={[ui.title, s.tileTitle]} numberOfLines={2}>{t.name || 'Untitled tournament'}</Text>
+      <Text style={ui.meta} numberOfLines={1}>{[t.venue_name || t.location, d.format, d.dates].filter(Boolean).join(' · ') || t.organizer_name}</Text>
+      <Progress pct={d.pct} />
+      <View style={ui.between}>
+        <Text style={ui.meta}>{d.total ? `${d.played} of ${d.total} matches` : 'Fixtures not set'}</Text>
+        <Text style={ui.meta}>{d.prize ? `${d.prize} prize` : d.total ? `${d.pct}%` : ''}</Text>
+      </View>
+    </View>
+  </>
+);
 
-const TYPE_LABEL = {
-  league_knockout: 'League + Knockout',
-  league: 'League',
-  knockout: 'Knockout',
-};
+const Stat = ({ value, label }) => (
+  <View style={[s.stat, ui.glass]}>
+    <Text style={s.statValue}>{value}</Text>
+    <Text style={s.statLabel}>{label}</Text>
+  </View>
+);
 
-const ROLE_LABEL = {
-  organized: 'You organize',
-  played: "You're playing",
-  both: 'Organize + play',
-};
-
-const ACCENT_THEME = {
-  fg: COLORS.ACCENT_LIGHT,
-  bg: COLORS.ACCENT_SOFT,
-  border: 'rgba(30,136,229,0.30)',
-  glow: 'rgba(30,136,229,0.08)',
-};
-
-const STATUS = {
-  live:         { label: 'LIVE',      pulse: true,  fg: COLORS.LIVE,           bg: COLORS.LIVE_BG,     border: 'rgba(255,59,48,0.35)',   glow: 'rgba(255,59,48,0.10)' },
-  in_progress:  { label: 'LIVE',      pulse: true,  fg: COLORS.LIVE,           bg: COLORS.LIVE_BG,     border: 'rgba(255,59,48,0.35)',   glow: 'rgba(255,59,48,0.10)' },
-  ongoing:      { label: 'LIVE',      pulse: true,  fg: COLORS.LIVE,           bg: COLORS.LIVE_BG,     border: 'rgba(255,59,48,0.35)',   glow: 'rgba(255,59,48,0.10)' },
-  completed:    { label: 'COMPLETED', pulse: false, fg: COLORS.SUCCESS_LIGHT,  bg: COLORS.SUCCESS_BG,  border: 'rgba(34,197,94,0.30)',   glow: 'rgba(34,197,94,0.08)' },
-  upcoming:     { label: 'UPCOMING',  pulse: false, fg: COLORS.WARNING_LIGHT,  bg: COLORS.WARNING_BG,  border: 'rgba(245,158,11,0.30)',  glow: 'rgba(245,158,11,0.06)' },
-  draft:        { label: 'DRAFT',     pulse: false, fg: COLORS.TEXT_SECONDARY, bg: 'rgba(255,255,255,0.05)', border: COLORS.BORDER,       glow: 'rgba(255,255,255,0.04)' },
-};
-
-
-const TournamentCard = ({ tournament, onPress, style, width, monochrome = false }) => {
-  const t = tournament || {};
-  const baseStatus = STATUS[t.status] || STATUS.upcoming;
-  const status = monochrome
-    ? { label: baseStatus.label, pulse: baseStatus.pulse, ...ACCENT_THEME }
-    : baseStatus;
-
-  const typeLabel = TYPE_LABEL[t.tournament_type] || null;
-  const dateRange = fmtDateRange(t.start_date, t.end_date);
-  const venue = t.venue_name || t.venue_city || t.location;
-  const distance = fmtKm(t.distance_km);
-  const roleLabel = ROLE_LABEL[t.role] || null;
-  const overs = t.overs_per_match ? `T${t.overs_per_match}` : null;
-  const prize = fmtMoney(t.prize_pool);
-
-  const stages = t.stages_count;
-  const matchesTotal = t.matches_total;
-  const matchesDone = t.matches_completed;
-  const showStages = stages != null && stages > 0;
-  const showMatches = matchesTotal != null && matchesTotal > 0;
-  const showPrize = !!prize;
-
-  const tiles = [];
-  if (showStages) tiles.push({ icon: 'flag-checkered', label: `${stages}`, value: stages === 1 ? 'stage' : 'stages' });
-  if (showMatches) tiles.push({ icon: 'cricket', label: `${matchesDone || 0}/${matchesTotal}`, value: 'matches' });
-  if (showPrize) tiles.push({ icon: 'trophy-variant', label: prize, value: 'prize pool' });
-
-  const metaChips = [];
-  if (venue) metaChips.push({ icon: 'map-marker-outline', text: venue });
-  if (dateRange) metaChips.push({ icon: 'calendar-blank-outline', text: dateRange });
-  if (distance) metaChips.push({ icon: 'navigation-variant-outline', text: distance });
-  if (roleLabel) metaChips.push({ icon: 'shield-account-outline', text: roleLabel, accent: true });
-
-  const progressPct = matchesTotal > 0
-    ? Math.min(100, Math.round(((matchesDone || 0) / matchesTotal) * 100))
-    : 0;
-
-  // Preset banner (e.g. "tav:2") — render emoji on a themed gradient instead
-  // of loading it as an image URL.
-  const bannerPreset = getAvatar(t.banner_url);
-
+const Hero = ({ t, d, liveMatch, onOpenMatch }) => {
+  const batting = liveMatch && (liveMatch.team_b_overs != null ? 'b' : 'a');
   return (
-    <TouchableOpacity
-      activeOpacity={0.88}
-      onPress={onPress}
-      style={[
-        s.card,
-        monochrome
-          ? { backgroundColor: COLORS.BG, borderColor: 'transparent' }
-          : { borderColor: status.border },
-        width != null && { width },
-        style,
-      ]}
-    >
-      {monochrome ? (
-        <>
-          <LinearGradient
-            colors={['#1C1C20', '#141418', '#0E0E11']}
-            locations={[0, 0.5, 1]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-          />
-          <LinearGradient
-            colors={['rgba(255,255,255,0.05)', 'transparent']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0.6, y: 0.45 }}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-          />
-        </>
+    <LinearGradient colors={GRADIENTS.LIVE_CARD} {...DIAGONAL} style={s.hero}>
+      <View style={[ui.between, s.heroHead]}>
+        <StatusPill label="LIVE NOW" tone="glass" dot />
+        {d.format ? <StatusPill label={d.format} tone="glass" /> : null}
+      </View>
+      <Text style={s.heroTitle} numberOfLines={2}>{t.name}</Text>
+      {d.place || d.dates ? <Text style={[ui.meta, ui.onDarkSoft]} numberOfLines={1}>{[d.place, d.dates].filter(Boolean).join(' · ')}</Text> : null}
+      <View style={s.stats}>
+        <Stat value={`${d.played}/${d.total}`} label="MATCHES" />
+        {t.stages_count ? <Stat value={t.stages_count} label={t.stages_count === 1 ? 'STAGE' : 'STAGES'} /> : null}
+        <Stat value={`${d.pct}%`} label="COMPLETE" />
+      </View>
+      <Progress pct={d.pct} onDark />
+      {liveMatch ? (
+        <TouchableOpacity activeOpacity={0.85} onPress={onOpenMatch} style={[s.onNow, ui.glass]}>
+          <View style={s.flex}>
+            <Text style={s.statLabel}>ON NOW{liveMatch.match_number ? ` · MATCH ${liveMatch.match_number}` : ''}</Text>
+            <Text style={s.onNowText} numberOfLines={1}>
+              {liveMatch[`team_${batting}_name`]} {liveMatch[`team_${batting}_runs`] ?? 0}/{liveMatch[`team_${batting}_wickets`] ?? 0} ({fmtOvers(liveMatch[`team_${batting}_overs`]) || '0.0'})
+            </Text>
+          </View>
+          <View style={s.open}><Text style={s.openText}>Watch</Text></View>
+        </TouchableOpacity>
       ) : null}
-      {bannerPreset ? (
-        <LinearGradient
-          colors={bannerPreset.colors}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[s.banner, { alignItems: 'center', justifyContent: 'center' }]}
-        >
-          {bannerPreset.emoji ? (
-            <Text style={{ fontSize: 38 }}>{bannerPreset.emoji}</Text>
-          ) : (
-            <MaterialCommunityIcons name={bannerPreset.icon} size={38} color="rgba(255,255,255,0.95)" />
-          )}
-          <LinearGradient colors={['transparent', 'rgba(0,0,0,0.45)']} style={s.bannerShade} pointerEvents="none" />
-        </LinearGradient>
-      ) : t.banner_url ? (
-        <ImageBackground
-          source={{ uri: t.banner_url }}
-          style={s.banner}
-          imageStyle={s.bannerImg}
-        >
-          <LinearGradient
-            colors={['transparent', 'rgba(0,0,0,0.75)']}
-            style={s.bannerShade}
-          />
-        </ImageBackground>
-      ) : (
-        <LinearGradient
-          colors={[status.glow || 'rgba(30,136,229,0.08)', 'rgba(0,0,0,0)']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={s.topGlow}
-          pointerEvents="none"
-        />
-      )}
+    </LinearGradient>
+  );
+};
 
-      <FavoriteButton entityType="tournament" entityId={t.id} />
-
-      <View style={s.headerRow}>
-        <View style={[s.statusChip, { backgroundColor: status.bg, borderColor: status.border }]}>
-          {status.pulse ? <View style={[s.pulseDot, { backgroundColor: status.fg }]} /> : null}
-          <Text style={[s.statusChipText, { color: status.fg }]}>{status.label}</Text>
-        </View>
-        {overs ? (
-          <View style={s.formatChip}>
-            <Text style={s.formatChipText}>{overs}</Text>
-          </View>
-        ) : null}
-        {t.ball_type ? (
-          <View style={s.formatChip}>
-            <Text style={s.formatChipText}>{String(t.ball_type).toUpperCase()}</Text>
-          </View>
-        ) : null}
-        <View style={s.headerSpacer} />
-        {t.tournament_code ? (
-          <Text style={s.codeText}>#{t.tournament_code}</Text>
-        ) : null}
-      </View>
-
-      <View style={s.titleBlock}>
-        <Text style={s.title} numberOfLines={2}>{t.name || 'Untitled Tournament'}</Text>
-        {(typeLabel || t.organizer_name) && (
-          <View style={s.subRow}>
-            {typeLabel ? (
-              <Text style={s.subLine} numberOfLines={1}>{typeLabel}</Text>
-            ) : null}
-            {typeLabel && t.organizer_name ? <Text style={s.subDot}>·</Text> : null}
-            {t.organizer_name ? (
-              <Text style={s.subLine} numberOfLines={1}>by {t.organizer_name}</Text>
-            ) : null}
-          </View>
-        )}
-      </View>
-
-      {tiles.length > 0 && (
-        <View style={s.tilesRow}>
-          {tiles.map((tile, i) => (
-            <View
-              key={i}
-              style={[
-                s.tile,
-                monochrome && { borderColor: 'transparent', backgroundColor: 'rgba(255,255,255,0.05)' },
-              ]}
-            >
-              <MaterialCommunityIcons name={tile.icon} size={12} color={status.fg} />
-              <Text style={s.tileLabel}>{tile.label}</Text>
-              <Text style={s.tileValue}>{tile.value}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
-      {matchesTotal > 0 && (
-        <View style={s.progressWrap}>
-          <View style={s.progressBar}>
-            <View
-              style={[
-                s.progressFill,
-                { width: `${progressPct}%`, backgroundColor: status.fg },
-              ]}
-            />
-          </View>
-          <Text style={s.progressText}>
-            {progressPct}% complete
-          </Text>
-        </View>
-      )}
-
-      {metaChips.length > 0 && (
-        <View style={s.metaRow}>
-          {metaChips.map((c, i) => (
-            <View
-              key={i}
-              style={[
-                s.metaChip,
-                monochrome && { borderColor: 'transparent', backgroundColor: 'rgba(255,255,255,0.04)' },
-                c.accent && { backgroundColor: status.bg, borderColor: status.border },
-              ]}
-            >
-              <MaterialCommunityIcons
-                name={c.icon}
-                size={10}
-                color={c.accent ? status.fg : COLORS.TEXT_MUTED}
-              />
-              <Text
-                style={[s.metaText, c.accent && { color: status.fg }]}
-                numberOfLines={1}
-              >
-                {c.text}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
+const TournamentCard = ({ tournament, onPress, style, width, variant, liveMatch, onOpenMatch }) => {
+  const t = tournament || {};
+  const d = describe(t);
+  const kind = variant || (width != null ? 'tile' : 'row');
+  const hero = kind === 'hero';
+  return (
+    <TouchableOpacity activeOpacity={0.88} onPress={onPress} style={[hero ? s.heroWrap : ui.card, kind === 'tile' && s.tile, width != null && { width }, style]}>
+      {hero ? <Hero t={t} d={d} liveMatch={liveMatch} onOpenMatch={onOpenMatch} /> : kind === 'tile' ? <Tile t={t} d={d} /> : <Row t={t} d={d} />}
+      {hero ? null : <FavoriteButton entityType="tournament" entityId={t.id} onDark={kind === 'tile'} style={kind === 'tile' ? null : s.fav} />}
     </TouchableOpacity>
   );
 };
 
+const white = (size, weight, extra) => ({ fontFamily: FONTS.family, fontSize: size, fontWeight: weight, color: '#fff', ...extra });
 
 const s = StyleSheet.create({
-  card: {
-    borderRadius: 14,
-    backgroundColor: COLORS.CARD,
-    borderWidth: 1,
-    padding: 11,
-    paddingTop: 12,
-    gap: 9,
-    overflow: 'hidden',
-    position: 'relative',
-    ...Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10 },
-      android: { elevation: 4 },
-    }),
-  },
-  topGlow: { position: 'absolute', top: 0, left: 0, right: 0, height: 64 },
+  flex: { flex: 1 },
+  emblem: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  bar: { height: 6, borderRadius: 3, backgroundColor: COLORS.ACCENT_SOFT, overflow: 'hidden' },
+  barOnDark: { backgroundColor: 'rgba(255,255,255,0.24)' },
+  barFill: { height: '100%', borderRadius: 3, backgroundColor: COLORS.ACCENT },
+  barFillOnDark: { backgroundColor: '#fff' },
 
-  banner: {
-    height: 70,
-    marginHorizontal: -11,
-    marginTop: -12,
-    marginBottom: -2,
-    overflow: 'hidden',
-  },
-  bannerImg: { resizeMode: 'cover' },
-  bannerShade: { ...StyleSheet.absoluteFillObject },
+  row: { flexDirection: 'row', gap: 12, padding: 12 },
+  rowBody: { flex: 1, gap: 4 },
+  rowHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingRight: 26 },
+  fav: { top: 8, right: 6 },
 
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 32 },
-  statusChip: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingHorizontal: 7, paddingVertical: 3,
-    borderRadius: 5, borderWidth: 1,
+  tile: { overflow: 'hidden' },
+  banner: { height: 74, padding: 10, gap: 6, flexDirection: 'row', alignItems: 'flex-start' },
+  bannerIcon: {
+    position: 'absolute', right: 12, bottom: -16, width: 40, height: 40, borderRadius: 13,
+    backgroundColor: COLORS.CARD, borderWidth: 1, borderColor: COLORS.BORDER, alignItems: 'center', justifyContent: 'center',
   },
-  statusChipText: {
-    fontFamily: FONTS.family, fontSize: 9, fontWeight: '900', letterSpacing: 0.8,
-  },
-  pulseDot: { width: 5, height: 5, borderRadius: 3 },
-  formatChip: {
-    paddingHorizontal: 6, paddingVertical: 3, borderRadius: 5,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderWidth: 1, borderColor: COLORS.BORDER,
-  },
-  formatChipText: {
-    fontFamily: FONTS.family, fontSize: 9, fontWeight: '900',
-    color: COLORS.TEXT, letterSpacing: 0.5,
-  },
-  headerSpacer: { flex: 1 },
-  codeText: {
-    fontFamily: FONTS.family, fontSize: 9, fontWeight: '700',
-    color: COLORS.TEXT_MUTED, letterSpacing: 0.4,
-  },
+  tileBody: { padding: 12, gap: 7 },
+  tileTitle: { paddingRight: 46 },
 
-  titleBlock: { gap: 2, marginTop: -2 },
-  title: {
-    fontFamily: FONTS.family, fontSize: 15, fontWeight: '900',
-    color: COLORS.TEXT, letterSpacing: -0.2, lineHeight: 19,
-  },
-  subRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
-  subLine: {
-    fontFamily: FONTS.family, fontSize: 11, fontWeight: '700',
-    color: COLORS.TEXT_SECONDARY, letterSpacing: 0.1,
-  },
-  subDot: { color: COLORS.TEXT_MUTED, fontSize: 11 },
-
-  tilesRow: { flexDirection: 'row', gap: 6 },
-  tile: {
-    flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: COLORS.BORDER,
-    paddingVertical: 6,
-    paddingHorizontal: 6,
-    alignItems: 'center',
-    gap: 1,
-  },
-  tileLabel: {
-    fontFamily: FONTS.family, fontSize: 12, fontWeight: '900',
-    color: COLORS.TEXT, marginTop: 2,
-    fontVariant: ['tabular-nums'],
-  },
-  tileValue: {
-    fontFamily: FONTS.family, fontSize: 8, fontWeight: '700',
-    color: COLORS.TEXT_MUTED, letterSpacing: 0.4,
-    textTransform: 'uppercase',
-  },
-
-  progressWrap: { gap: 4 },
-  progressBar: {
-    height: 5, borderRadius: 3,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    overflow: 'hidden',
-  },
-  progressFill: { height: '100%', borderRadius: 3 },
-  progressText: {
-    fontFamily: FONTS.family, fontSize: 9, fontWeight: '700',
-    color: COLORS.TEXT_MUTED, letterSpacing: 0.3,
-  },
-
-  metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  metaChip: {
-    flexDirection: 'row', alignItems: 'center', gap: 3,
-    paddingHorizontal: 7, paddingVertical: 3,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: 1, borderColor: COLORS.BORDER,
-  },
-  metaText: {
-    fontFamily: FONTS.family, fontSize: 10, fontWeight: '600',
-    color: COLORS.TEXT_SECONDARY, maxWidth: 140,
-  },
+  heroWrap: { borderRadius: 22, overflow: 'hidden', shadowColor: COLORS.ACCENT_DARK, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.32, shadowRadius: 16, elevation: 8 },
+  hero: { padding: 16, gap: 8, borderRadius: 22 },
+  heroHead: { marginBottom: 4 },
+  heroTitle: white(19, '800', { letterSpacing: -0.2, lineHeight: 24 }),
+  stats: { flexDirection: 'row', gap: 8, marginVertical: 6 },
+  stat: { flex: 1, alignItems: 'center', borderRadius: 13, paddingVertical: 9 },
+  statValue: white(17, '800'),
+  statLabel: white(10, '800', { letterSpacing: 0.6, opacity: 0.85 }),
+  onNow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 13, padding: 11, marginTop: 4 },
+  onNowText: white(13, '700', { marginTop: 2 }),
+  open: { backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 13, paddingVertical: 7 },
+  openText: { fontFamily: FONTS.family, fontSize: 12, fontWeight: '800', color: '#1565C0' },
 });
 
 export default React.memo(TournamentCard);
