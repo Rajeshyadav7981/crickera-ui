@@ -33,6 +33,8 @@ export const linkingConfig = {
           Profile: 'profile',
         },
       },
+      Login: 'login',
+      Register: 'register',
       MatchDetail: {
         // Matches both crixone://match/:matchId AND https://server/share/match/:matchId
         path: 'match/:matchId',
