@@ -87,9 +87,9 @@ const TournamentCard = ({ tournament, onPress, style, width, monochrome = false 
   const showPrize = !!prize;
 
   const tiles = [];
-  tiles.push({ icon: 'flag-checkered', label: showStages ? `${stages}` : 'NA', value: showStages && stages === 1 ? 'stage' : 'stages' });
+  if (showStages) tiles.push({ icon: 'flag-checkered', label: `${stages}`, value: stages === 1 ? 'stage' : 'stages' });
   if (showMatches) tiles.push({ icon: 'cricket', label: `${matchesDone || 0}/${matchesTotal}`, value: 'matches' });
-  tiles.push({ icon: 'trophy-variant', label: showPrize ? prize : 'NA', value: 'prize pool' });
+  if (showPrize) tiles.push({ icon: 'trophy-variant', label: prize, value: 'prize pool' });
 
   const metaChips = [];
   if (venue) metaChips.push({ icon: 'map-marker-outline', text: venue });
