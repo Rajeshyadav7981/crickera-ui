@@ -9,6 +9,7 @@ import { useThemeContext } from '../context/ThemeContext';
 import { COLORS, FONTS } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { linkingConfig } from '../services/linking';
+import { MONETIZATION_ENABLED } from '../utils/features';
 import offlineQueue from '../services/offlineQueue';
 import { useUpdateCheck } from '../hooks/useUpdateCheck';
 
@@ -237,7 +238,7 @@ const AppNavigator = () => {
         <Stack.Screen name="MyStats" component={MyStatsScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
         <Stack.Screen name="Help" component={HelpScreen} />
-        <Stack.Screen name="Wallet" component={WalletScreen} options={{ animation: 'slide_from_bottom' }} />
+        {MONETIZATION_ENABLED && <Stack.Screen name="Wallet" component={WalletScreen} options={{ animation: 'slide_from_bottom' }} />}
         <Stack.Screen name="UsernameSetup" component={UsernameSetupScreen} options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="UserPublicProfile" component={UserPublicProfileScreen} />
         <Stack.Screen name="FollowersList" component={FollowersListScreen} options={{ animation: 'slide_from_right' }} />
