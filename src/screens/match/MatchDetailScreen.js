@@ -21,6 +21,7 @@ import { COLORS, FONTS } from '../../theme';
 import { isAvatarKey } from '../../constants/avatars';
 import BackButton from '../../components/BackButton';
 import CelebrationOverlay from '../../components/CelebrationOverlay';
+import OverCommentary from '../../components/OverCommentary';
 import TabContentSkeleton from '../../components/TabContentSkeleton';
 import Icon from '../../components/Icon';
 import FavoriteButton from '../../components/FavoriteButton';
@@ -1375,6 +1376,10 @@ const MatchDetailScreen = ({ navigation, route }) => {
                   <Text style={st.pshipWicketScore}>{lastFow.runs_at_fall}-{fowList.indexOf(lastFow) + 1} ({lastFow.overs_at_fall} ov)</Text>
                 </View>
               </View>
+            )}
+
+            {isLive && sumInnIdx === liveInnIdx && (
+              <OverCommentary balls={commentary[innings[liveInnIdx]?.innings_number]} live />
             )}
 
             {/* Toss removed — shown in Info tab */}
