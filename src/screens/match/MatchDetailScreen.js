@@ -623,7 +623,8 @@ const MatchDetailScreen = ({ navigation, route }) => {
   }, [currentInn?.over_series, commData]);
 
   // Memoize summary overs (must be before early returns to respect Rules of Hooks)
-  const summaryInningsIdx = summaryInnings >= 0 ? summaryInnings : (innings.length - 1);
+  const liveInnIdx = innings.length > 0 && innings[innings.length - 1].is_pending ? innings.length - 2 : innings.length - 1;
+  const summaryInningsIdx = summaryInnings >= 0 ? summaryInnings : liveInnIdx;
   const summaryInnData = innings[summaryInningsIdx] || null;
   // Filter commentary (must be before early returns — Rules of Hooks)
   const getFilteredBalls = useCallback((balls) => {
@@ -655,7 +656,7 @@ const MatchDetailScreen = ({ navigation, route }) => {
 
   // Score helpers
   const getInningsScore = (teamId) => {
-    const inn = innings.find(i => i.batting_team_id === teamId);
+    const inn = innings.find(i => i.batting_team_id === teamId && !i.is_pending);
     if (!inn) return { runs: '-', wickets: '', overs: '' };
     return { runs: inn.total_runs, wickets: inn.total_wickets, overs: inn.total_overs };
   };
@@ -959,7 +960,7 @@ const MatchDetailScreen = ({ navigation, route }) => {
                   />
                 )
               ) : null}
-              {isLive && sumInnIdx === innings.length - 1 ? (
+              {isLive && sumInnIdx === liveInnIdx ? (
                 <>
                   {/* Live: Batting team focus layout */}
                   <View style={st.heroTopRow}>
@@ -1248,7 +1249,7 @@ const MatchDetailScreen = ({ navigation, route }) => {
               </View>
             )}
 
-            {isLive && sumInnIdx === innings.length - 1 && liveState?.this_over?.length > 0 && (
+            {isLive && sumInnIdx === liveInnIdx && liveState?.this_over?.length > 0 && (
               <View style={st.thisOverCard}>
                 <Text style={st.thisOverLabel}>THIS OVER</Text>
                 <View style={st.thisOverRow}>
@@ -1264,7 +1265,7 @@ const MatchDetailScreen = ({ navigation, route }) => {
               </View>
             )}
 
-            {isLive && sumInnIdx === innings.length - 1 && (() => {
+            {isLive && sumInnIdx === liveInnIdx && (() => {
               const innNum = currentInn?.innings_number;
               const lastBall = innNum && commData?.[0];
               const commentaryText = liveCommentary || lastBall?.commentary || null;
@@ -1290,7 +1291,7 @@ const MatchDetailScreen = ({ navigation, route }) => {
             })()}
 
             {/* Mini Scorecard */}
-            {isLive && sumInnIdx === innings.length - 1 && liveState && !liveState.message && (
+            {isLive && sumInnIdx === liveInnIdx && liveState && !liveState.message && (
               <View style={st.miniCard}>
                 {/* Batter header */}
                 <View style={st.miniTHead}>
