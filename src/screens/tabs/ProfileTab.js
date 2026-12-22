@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, RefreshControl,
-  Animated, Dimensions,
+  Animated, Dimensions, Platform,
 } from 'react-native';
 import { InteractionManager } from '../../utils/interactionManager';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -303,7 +303,7 @@ const ProfileTab = () => {
             <Icon name="cricket" size={20} color={COLORS.ACCENT} />
             <Text style={s.appName}>CRIXONE</Text>
           </View>
-          <Text style={s.appVersion}>Version 1.0.0</Text>
+          {Platform.OS !== 'web' && <Text style={s.appVersion}>Version 1.0.0</Text>}
           <Text style={s.appTagline}>Your Cricket Companion</Text>
         </View>
 

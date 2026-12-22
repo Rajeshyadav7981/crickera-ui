@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Alert, Linking,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Alert, Linking, Platform,
 } from 'react-native';
 import Constants from 'expo-constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ const PRIVACY_POLICY_URL = 'https://crixone.in/privacy';
 const TERMS_URL = 'https://crixone.in/terms';
 const THEME_OPTIONS = [{ key: 'light', label: 'Light' }, { key: 'dark', label: 'Dark' }];
 const APP_VERSION = Constants.expoConfig?.version || '1.0.1';
+const IS_APP = Platform.OS !== 'web';
 
 const SettingsScreen = ({ navigation }) => {
   const toast = useToast();
@@ -80,6 +81,7 @@ const SettingsScreen = ({ navigation }) => {
         </View>
 
         {/* Effects Section */}
+        {IS_APP && <>
         <Text style={[styles.sectionLabel, { color: C.TEXT_SECONDARY }]}>Effects</Text>
         <View style={[styles.card, { backgroundColor: C.CARD, borderColor: C.BORDER }]}>
           <View style={styles.settingRow}>
@@ -104,6 +106,7 @@ const SettingsScreen = ({ navigation }) => {
             <Text style={[styles.settingValue, { color: C.TEXT_SECONDARY }]}>{APP_VERSION}</Text>
           </View>
         </View>
+        </>}
 
         {/* Legal Section */}
         <Text style={[styles.sectionLabel, { color: C.TEXT_SECONDARY }]}>Legal</Text>
