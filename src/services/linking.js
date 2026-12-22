@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as Linking from 'expo-linking';
+import { MONETIZATION_ENABLED } from '../utils/features';
 
 const prefix = Linking.createURL('/');
 
@@ -57,7 +58,7 @@ export const linkingConfig = {
         path: 'player/:playerId',
         parse: { playerId: Number },
       },
-      Wallet: 'wallet',
+      ...(MONETIZATION_ENABLED ? { Wallet: 'wallet' } : {}),
     },
   },
 };

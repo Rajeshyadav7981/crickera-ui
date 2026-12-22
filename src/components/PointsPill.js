@@ -6,6 +6,7 @@ import { pointsAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, FONTS } from '../theme';
 import { getDataVersion } from '../utils/dataVersion';
+import { MONETIZATION_ENABLED } from '../utils/features';
 
 const FRESH_MS = 60000;
 const cache = { userId: null, balance: null, at: 0, version: -1, pending: null };
@@ -96,4 +97,4 @@ const s = StyleSheet.create({
   },
 });
 
-export default PointsPill;
+export default MONETIZATION_ENABLED ? PointsPill : () => null;
