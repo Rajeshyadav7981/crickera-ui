@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, FONTS } from '../../theme';
+import { COLORS, GRADIENTS, FONTS } from '../../theme';
 import BackButton from '../../components/BackButton';
 import { useToast } from '../../components/Toast';
 import RewardedAdModal from '../../components/wallet/RewardedAdModal';
@@ -155,7 +155,7 @@ const WalletScreen = ({ navigation }) => {
           ) : null}
 
           <LinearGradient
-            colors={['#0A1628', '#101418', '#0D0D0D']}
+            colors={GRADIENTS.HERO_DARK}
             start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
             style={s.hero}
           >

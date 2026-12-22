@@ -6,12 +6,14 @@ import { View, Text, StyleSheet, Platform, TouchableOpacity } from 'react-native
 import { enableFreeze } from 'react-native-screens';
 import { useAuth } from '../context/AuthContext';
 import { useThemeContext } from '../context/ThemeContext';
-import { COLORS, FONTS } from '../theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { COLORS, GRADIENTS, FONTS } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { linkingConfig } from '../services/linking';
 import { MONETIZATION_ENABLED } from '../utils/features';
 import offlineQueue from '../services/offlineQueue';
 import { useUpdateCheck } from '../hooks/useUpdateCheck';
+import { useRequireAuth } from '../hooks/useRequireAuth';
 
 // Freeze screens not in view to save memory and CPU
 enableFreeze(true);
@@ -75,6 +77,7 @@ import PointsTableScreen from '../screens/tournament/PointsTableScreen';
 import LeaderboardScreen from '../screens/tournament/LeaderboardScreen';
 import TournamentSetupScreen from '../screens/tournament/TournamentSetupScreen';
 import Icon from '../components/Icon';
+import BottomSheet from '../components/BottomSheet';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -82,55 +85,69 @@ const Tab = createBottomTabNavigator();
 const tabIconKeys = { Home: 'home', Tournaments: 'tournaments', Community: 'community', Profile: 'profile' };
 const tabLabels = { Home: 'Home', Tournaments: 'Tourneys', Community: 'Community', Profile: 'Profile' };
 
-// ── Simple Fast Tab Bar ──
+const CREATE_ACTIONS = [
+  { label: 'Start a match', icon: 'cricket', screen: 'QuickMatch', auth: 'create a match' },
+  { label: 'Create tournament', icon: 'trophy-outline', screen: 'CreateTournament', auth: 'create a tournament' },
+  { label: 'New team', icon: 'account-multiple-plus-outline', screen: 'CreateTeam', params: {}, auth: 'create a team' },
+];
+
+const TabButton = ({ icon, label, focused, onPress, C }) => (
+  <TouchableOpacity onPress={onPress} activeOpacity={0.7} style={ts.tab}>
+    <Icon name={icon} size={22} color={focused ? C.ACCENT : C.TEXT_MUTED} active={focused} />
+    <Text style={[ts.label, { color: focused ? C.ACCENT : C.TEXT_MUTED }, focused && ts.labelOn]}>{label}</Text>
+  </TouchableOpacity>
+);
+
 const SimpleTabBar = React.memo(({ state, navigation }) => {
   const insets = useSafeAreaInsets();
   const { colors: C } = useThemeContext();
-  const bottomPad = Platform.OS === 'ios' ? insets.bottom : 8;
+  const requireAuth = useRequireAuth();
+  const [createOpen, setCreateOpen] = useState(false);
+  const go = (screen, params, auth) => { if (requireAuth(auth)) navigation.navigate(screen, params); };
+
+  const tabs = state.routes.map((route, index) => (
+    <TabButton
+      key={route.key}
+      icon={tabIconKeys[route.name]}
+      label={tabLabels[route.name]}
+      focused={state.index === index}
+      C={C}
+      onPress={() => {
+        const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+        if (state.index !== index && !event.defaultPrevented) navigation.navigate(route.name);
+      }}
+    />
+  ));
+  const split = Math.ceil(tabs.length / 2);
 
   return (
-    <View style={[ts.bar, { paddingBottom: bottomPad, backgroundColor: C.BG, borderTopColor: C.BORDER }]}>
-      {state.routes.map((route, index) => {
-        const focused = state.index === index;
-        const onPress = () => {
-          const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
-        };
-        return (
-          <TouchableOpacity key={route.key} onPress={onPress} activeOpacity={0.7} style={ts.tab}>
-            <View style={[ts.iconWrap, focused && ts.iconWrapActive]}>
-              <Icon name={tabIconKeys[route.name]} size={22} color={focused ? C.ACCENT : C.TEXT_MUTED} active={focused} />
-            </View>
-            <Text style={[ts.label, { color: C.TEXT_MUTED }, focused && { color: C.ACCENT, fontWeight: '700' }]}>{tabLabels[route.name]}</Text>
-          </TouchableOpacity>
-        );
-      })}
+    <View style={[ts.bar, { paddingBottom: Platform.OS === 'ios' ? insets.bottom : 8, backgroundColor: C.CARD, borderTopColor: C.BORDER }]}>
+      {tabs.slice(0, split)}
+      <TouchableOpacity activeOpacity={0.85} onPress={() => setCreateOpen(true)} style={ts.tab} accessibilityLabel="Create">
+        <LinearGradient colors={GRADIENTS.PRIMARY_LIGHT} style={[ts.fab, { borderColor: C.CARD }]}>
+          <Icon name="plus" size={26} color="#fff" />
+        </LinearGradient>
+      </TouchableOpacity>
+      <TabButton icon="saved" label="Saved" C={C} onPress={() => go('Favorites', undefined, 'view your favourites')} />
+      {tabs.slice(split)}
+      <BottomSheet
+        visible={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Create"
+        actions={CREATE_ACTIONS.map((a) => ({ label: a.label, icon: a.icon, onPress: () => go(a.screen, a.params, a.auth) }))}
+      />
     </View>
   );
 });
 
 const ts = StyleSheet.create({
-  bar: {
-    flexDirection: 'row',
-    paddingTop: 10,
-    borderTopWidth: 0,
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 6,
-  },
-  iconWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 2,
-  },
-  iconWrapActive: {},
-  label: {
-    fontFamily: FONTS.family,    fontSize: 10,
-    fontWeight: '500',
-    marginTop: 2,
+  bar: { flexDirection: 'row', paddingTop: 8, borderTopWidth: 1 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 6 },
+  label: { fontFamily: FONTS.family, fontSize: 10, fontWeight: '500', marginTop: 4 },
+  labelOn: { fontWeight: '700' },
+  fab: {
+    width: 54, height: 54, borderRadius: 27, marginTop: -30, borderWidth: 4, alignItems: 'center', justifyContent: 'center',
+    shadowColor: COLORS.ACCENT, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 12, elevation: 8,
   },
 });
 

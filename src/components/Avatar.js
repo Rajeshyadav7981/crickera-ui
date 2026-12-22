@@ -49,7 +49,7 @@ const Avatar = ({
 
   const safeColor = (typeof color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(color)) ? color : COLORS.ACCENT;
   const gradientColors = [safeColor + 'CC', safeColor + '88'];
-  const darkGradient = ['#1a2a3a', '#0d1b2a'];
+  const darkGradient = [COLORS.SURFACE_LIGHT, COLORS.SURFACE];
 
   const renderContent = () => {
     // Preset avatar — emoji (or future branded image) on a themed gradient.

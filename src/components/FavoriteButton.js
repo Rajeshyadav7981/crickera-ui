@@ -10,6 +10,7 @@ const FavoriteButton = ({
   entityId,
   size = 18,
   variant = 'card',
+  onDark = false,
   style,
 }) => {
   const { isMatchFavorite, isTournamentFavorite, toggleMatch, toggleTournament } = useFavoriteIds();
@@ -39,8 +40,8 @@ const FavoriteButton = ({
   ];
 
   const iconColor = isFav
-    ? COLORS.ACCENT_LIGHT
-    : (variant === 'card' ? 'rgba(255,255,255,0.78)' : COLORS.TEXT_MUTED);
+    ? (onDark ? '#fff' : COLORS.ACCENT)
+    : (onDark ? 'rgba(255,255,255,0.85)' : COLORS.TEXT_MUTED);
 
   return (
     <TouchableOpacity
@@ -54,7 +55,7 @@ const FavoriteButton = ({
           name={isFav ? 'heart' : 'heart-outline'}
           size={size}
           color={iconColor}
-          style={variant === 'card' ? s.iconShadow : null}
+          style={onDark ? s.iconShadow : null}
         />
       </Animated.View>
     </TouchableOpacity>

@@ -1,14 +1,16 @@
 // CRIXONE Theme System
-// Like CSS custom properties — COLORS/GRADIENTS are mutable refs
-// that ThemeContext updates. All screens auto-reflect the current theme.
+// Single source of truth for colours, gradients, fonts and spacing.
+// index.js calls loadTheme() before any screen is loaded, so every
+// StyleSheet picks up the saved light/dark choice.
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // ══════ DARK PALETTE ══════
 const DARK_COLORS = {
-  BG: '#0D0D0D', BG_LIGHT: '#111111', BG_DEEP: '#0A1628',
-  CARD: '#1A1A1A', CARD_ELEVATED: '#222222',
-  SURFACE: '#2A2A2A', SURFACE_LIGHT: '#333333', SURFACE_HIGHLIGHT: '#1F2937',
-  BORDER: '#2C2C2C', BORDER_LIGHT: '#3A3A3A',
-  TEXT: '#FFFFFF', TEXT_SECONDARY: '#B0B0B0', TEXT_MUTED: '#777777', TEXT_HINT: '#555555',
+  BG: '#0A0F18', BG_LIGHT: '#0E1520', BG_DEEP: '#070B12',
+  CARD: '#131B28', CARD_ELEVATED: '#182233',
+  SURFACE: '#1C2738', SURFACE_LIGHT: '#243247', SURFACE_HIGHLIGHT: '#1F2B3D',
+  BORDER: '#1F2B3D', BORDER_LIGHT: '#2B3A51',
+  TEXT: '#F1F6FD', TEXT_SECONDARY: '#B5C2D6', TEXT_MUTED: '#7D8CA3', TEXT_HINT: '#55637A',
   ACCENT: '#1E88E5', ACCENT_LIGHT: '#42A5F5', ACCENT_DARK: '#1565C0',
   ACCENT_SOFT: 'rgba(30,136,229,0.15)', ACCENT_SOFT_BORDER: 'rgba(30,136,229,0.3)',
   DANGER: '#E53935', DANGER_LIGHT: '#FF5252', DANGER_SOFT: 'rgba(229,57,53,0.15)',
@@ -32,36 +34,36 @@ const DARK_COLORS = {
 
 // ══════ LIGHT PALETTE ══════
 const LIGHT_COLORS = {
-  BG: '#F5F6FA', BG_LIGHT: '#FFFFFF', BG_DEEP: '#E8EEF5',
-  CARD: '#FFFFFF', CARD_ELEVATED: '#F8F9FC',
-  SURFACE: '#EEF0F6', SURFACE_LIGHT: '#E4E6EF', SURFACE_HIGHLIGHT: '#E2E8F0',
-  BORDER: '#E0E2EA', BORDER_LIGHT: '#D0D2DA',
-  TEXT: '#1A1A2E', TEXT_SECONDARY: '#4A4A6A', TEXT_MUTED: '#8080A0', TEXT_HINT: '#B0B0C8',
-  ACCENT: '#1E88E5', ACCENT_LIGHT: '#1976D2', ACCENT_DARK: '#1565C0',
+  BG: '#F4F8FE', BG_LIGHT: '#FFFFFF', BG_DEEP: '#E6F0FB',
+  CARD: '#FFFFFF', CARD_ELEVATED: '#F7FAFE',
+  SURFACE: '#EEF5FD', SURFACE_LIGHT: '#E3EEFA', SURFACE_HIGHLIGHT: '#DCE9F8',
+  BORDER: '#DDE9F7', BORDER_LIGHT: '#C9DBF0',
+  TEXT: '#0B1B33', TEXT_SECONDARY: '#42536B', TEXT_MUTED: '#7A8AA2', TEXT_HINT: '#A6B4C8',
+  ACCENT: '#1E88E5', ACCENT_LIGHT: '#1565C0', ACCENT_DARK: '#1565C0',
   ACCENT_SOFT: 'rgba(30,136,229,0.08)', ACCENT_SOFT_BORDER: 'rgba(30,136,229,0.2)',
   DANGER: '#D32F2F', DANGER_LIGHT: '#E53935', DANGER_SOFT: 'rgba(211,47,47,0.08)',
   LIVE: '#D32F2F', LIVE_BG: 'rgba(211,47,47,0.08)',
   SUCCESS: '#2E7D32', SUCCESS_LIGHT: '#16A34A', SUCCESS_BG: 'rgba(46,125,50,0.08)',
-  WARNING: '#E65100', WARNING_LIGHT: '#F59E0B', WARNING_BG: 'rgba(230,81,0,0.08)',
+  WARNING: '#E65100', WARNING_LIGHT: '#B7791F', WARNING_BG: 'rgba(230,81,0,0.08)',
   INFO: '#1565C0', INFO_LIGHT: '#3B82F6', INFO_BG: 'rgba(21,101,192,0.08)',
   COMPLETED: '#757575', COMPLETED_BG: 'rgba(117,117,117,0.08)',
   GREEN: '#2E7D32', GREEN_LIGHT: '#16A34A', RED: '#DC2626', RED_DARK: '#991B1B',
   GOLD: '#D4A017', PURPLE: '#7C3AED', INDIGO: '#4F46E5', INDIGO_LIGHT: '#6366F1',
   WHITE: '#FFFFFF', BLACK: '#000000',
-  OVERLAY: 'rgba(0,0,0,0.4)', OVERLAY_DEEP: 'rgba(0,0,0,0.55)', SHADOW: 'rgba(0,0,0,0.1)',
-  WHITE_06: 'rgba(0,0,0,0.04)',
-  WHITE_08: 'rgba(0,0,0,0.06)',
-  WHITE_04: 'rgba(0,0,0,0.03)',
+  OVERLAY: 'rgba(11,27,51,0.4)', OVERLAY_DEEP: 'rgba(11,27,51,0.55)', SHADOW: '#1565C0',
+  WHITE_06: 'rgba(30,136,229,0.06)',
+  WHITE_08: 'rgba(30,136,229,0.08)',
+  WHITE_04: 'rgba(30,136,229,0.04)',
   BLACK_30: 'rgba(0,0,0,0.18)',
   BLACK_40: 'rgba(0,0,0,0.25)',
   BLACK_60: 'rgba(0,0,0,0.40)',
 };
 
 const DARK_GRADIENTS = {
-  SCREEN: ['#0D0D0D', '#111111', '#0D0D0D'],
-  HEADER: ['#1A1A1A', '#0D0D0D'],
-  CARD: ['#1F1F1F', '#1A1A1A'],
-  CARD_HOVER: ['#282828', '#1F1F1F'],
+  SCREEN: ['#0A0F18', '#0E1520', '#0A0F18'],
+  HEADER: ['#131B28', '#0A0F18'],
+  CARD: ['#182233', '#131B28'],
+  CARD_HOVER: ['#1C2738', '#182233'],
   PRIMARY: ['#1E88E5', '#1565C0'],
   PRIMARY_LIGHT: ['#42A5F5', '#1E88E5'],
   PRIMARY_SOFT: ['rgba(30,136,229,0.2)', 'rgba(30,136,229,0.05)'],
@@ -71,20 +73,23 @@ const DARK_GRADIENTS = {
   DARK_FADE: ['rgba(0,0,0,0.8)', 'rgba(0,0,0,0.3)', 'transparent'],
   DARK_UP: ['transparent', 'rgba(0,0,0,0.6)', 'rgba(0,0,0,0.9)'],
   BUTTON: ['#1E88E5', '#1565C0'],
-  BUTTON_DARK: ['#333333', '#222222'],
+  BUTTON_DARK: ['#243247', '#1C2738'],
   LIVE_PULSE: ['#FF3B30', '#E53935'],
   // Cricket-screen surface gradients (used by HomeTab/MatchDetail/TournamentDetail)
-  HERO_DARK: ['#0D0D0D', '#1A1A2E', '#16213E'],   // top-of-screen hero header
-  LOADER:    ['#0A1628', '#0F2847', '#0A1628'],   // splash / loader background
-  SLATE_CARD:['#1E293B', '#0F172A'],              // slate-blue card surfaces
-  QUICK_ACTION: ['#1F2937', '#111827'],           // quick action button surface
+  HERO_DARK: ['#0A0F18', '#0F1A2E', '#12233F'],
+  LOADER:    ['#0A1628', '#0F2847', '#0A1628'],
+  SLATE_CARD:['#182233', '#131B28'],
+  QUICK_ACTION: ['#182233', '#131B28'],
+  LIVE_CARD: ['#1E88E5', '#1565C0', '#0B3D91'],
+  PHOTO_SHADE: ['rgba(0,0,0,0.25)', 'rgba(0,0,0,0.75)'],
+  TEAM_TINT: ['E6', '99'],
 };
 
 const LIGHT_GRADIENTS = {
-  SCREEN: ['#F5F6FA', '#FFFFFF', '#F5F6FA'],
-  HEADER: ['#FFFFFF', '#F5F6FA'],
-  CARD: ['#FFFFFF', '#F8F9FC'],
-  CARD_HOVER: ['#F0F1F5', '#FFFFFF'],
+  SCREEN: ['#F4F8FE', '#FFFFFF', '#F4F8FE'],
+  HEADER: ['#FFFFFF', '#F4F8FE'],
+  CARD: ['#FFFFFF', '#F7FAFE'],
+  CARD_HOVER: ['#EEF5FD', '#FFFFFF'],
   PRIMARY: ['#1E88E5', '#1565C0'],
   PRIMARY_LIGHT: ['#42A5F5', '#1E88E5'],
   PRIMARY_SOFT: ['rgba(30,136,229,0.1)', 'rgba(30,136,229,0.02)'],
@@ -94,30 +99,41 @@ const LIGHT_GRADIENTS = {
   DARK_FADE: ['rgba(0,0,0,0.3)', 'rgba(0,0,0,0.1)', 'transparent'],
   DARK_UP: ['transparent', 'rgba(0,0,0,0.15)', 'rgba(0,0,0,0.3)'],
   BUTTON: ['#1E88E5', '#1565C0'],
-  BUTTON_DARK: ['#E4E6EF', '#D0D2DA'],
+  BUTTON_DARK: ['#E3EEFA', '#C9DBF0'],
   LIVE_PULSE: ['#D32F2F', '#C62828'],
-  HERO_DARK: ['#FFFFFF', '#F5F6FA', '#EEF0F6'],
-  LOADER:    ['#F5F6FA', '#E8EEF5', '#F5F6FA'],
-  SLATE_CARD:['#FFFFFF', '#F8F9FC'],
-  QUICK_ACTION: ['#F8F9FC', '#EEF0F6'],
+  HERO_DARK: ['#F4F8FE', '#EEF5FD', '#E6F0FB'],
+  LOADER:    ['#F4F8FE', '#E6F0FB', '#F4F8FE'],
+  SLATE_CARD:['#FFFFFF', '#F7FAFE'],
+  QUICK_ACTION: ['#FFFFFF', '#EEF5FD'],
+  LIVE_CARD: ['#1E88E5', '#1565C0', '#0B3D91'],
+  PHOTO_SHADE: ['rgba(255,255,255,0.55)', 'rgba(255,255,255,0.9)'],
+  TEAM_TINT: ['40', '1F'],
 };
 
-// ══════ MUTABLE EXPORTS (like CSS variables) ══════
-// These objects are mutated in-place by applyTheme().
-// Every file that imports COLORS/GRADIENTS reads the current values.
+// ══════ ACTIVE THEME ══════
+// COLORS / GRADIENTS / CARD_SHADOW hold the active theme's values.
+const DARK_SHADOW = { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6 };
+const LIGHT_SHADOW = { shadowColor: '#1565C0', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.1, shadowRadius: 14, elevation: 3 };
+
 export const COLORS = { ...DARK_COLORS };
 export const GRADIENTS = { ...DARK_GRADIENTS };
+export const CARD_SHADOW = { ...DARK_SHADOW };
 
-/**
- * Apply a theme globally. Called by ThemeContext when theme changes.
- * Mutates COLORS and GRADIENTS in-place so all existing imports update.
- */
+const THEME_KEY = 'app_theme';
+let activeMode = 'dark';
+export const getThemeMode = () => activeMode;
+
 export const applyTheme = (isDark) => {
-  const src = isDark ? DARK_COLORS : LIGHT_COLORS;
-  const grad = isDark ? DARK_GRADIENTS : LIGHT_GRADIENTS;
-  Object.keys(src).forEach(k => { COLORS[k] = src[k]; });
-  Object.keys(grad).forEach(k => { GRADIENTS[k] = grad[k]; });
+  activeMode = isDark ? 'dark' : 'light';
+  Object.assign(COLORS, isDark ? DARK_COLORS : LIGHT_COLORS);
+  Object.assign(GRADIENTS, isDark ? DARK_GRADIENTS : LIGHT_GRADIENTS);
+  Object.assign(CARD_SHADOW, isDark ? DARK_SHADOW : LIGHT_SHADOW);
 };
+
+export const loadTheme = async () => {
+  try { applyTheme((await AsyncStorage.getItem(THEME_KEY)) !== 'light'); } catch {}
+};
+export const saveTheme = (mode) => AsyncStorage.setItem(THEME_KEY, mode).catch(() => {});
 
 // STATUS_CONFIG reads from COLORS at call time (not import time)
 // so it auto-reflects the current theme
@@ -186,21 +202,17 @@ export const FONTS = {
   heavy:      { fontFamily: FONT_FAMILY, fontWeight: '900' },
 };
 
+// Emblem / banner gradients for tournaments without a chosen logo
+export const BANNERS = [
+  ['#42A5F5', '#1565C0'], ['#F6AD55', '#DD6B20'], ['#4DB6AC', '#00796B'], ['#9F7AEA', '#553C9A'],
+];
+
 // Button preset gradients
 export const BUTTON_GRADIENTS = {
   primary: ['#1E88E5', '#1565C0'],
   warning: ['#FFA726', '#F57C00'],
   danger:  ['#EF4444', '#B91C1C'],
   success: ['#22C55E', '#16A34A'],
-};
-
-// Shared shadow
-export const CARD_SHADOW = {
-  shadowColor: '#000',
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.3,
-  shadowRadius: 8,
-  elevation: 6,
 };
 
 // Expose palettes for ThemeContext and design reference

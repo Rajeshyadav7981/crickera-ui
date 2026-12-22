@@ -9,19 +9,24 @@ import { useThemeContext } from '../../context/ThemeContext';
 import { COLORS, FONTS } from '../../theme';
 import { authAPI } from '../../services/api';
 import BackButton from '../../components/BackButton';
+import SegmentedTabs from '../../components/SegmentedTabs';
 import { useToast } from '../../components/Toast';
 import { isHapticsEnabled, setHapticsEnabled, initHaptics } from '../../utils/haptics';
 
 // TODO: swap these for the final hosted policy URLs before Play Store submission.
 const PRIVACY_POLICY_URL = 'https://crixone.in/privacy';
 const TERMS_URL = 'https://crixone.in/terms';
+const THEME_OPTIONS = [{ key: 'light', label: 'Light' }, { key: 'dark', label: 'Dark' }];
 const APP_VERSION = Constants.expoConfig?.version || '1.0.1';
 
 const SettingsScreen = ({ navigation }) => {
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const { logout } = useAuth();
-  const { colors: C } = useThemeContext();
+  const { colors: C, mode, setTheme } = useThemeContext();
+  const pickTheme = async (next) => {
+    if (!(await setTheme(next))) toast.info('Theme saved', 'Close and reopen the app to apply it.');
+  };
   const [hapticsOn, setHapticsOn] = useState(isHapticsEnabled());
   const [deleting, setDeleting] = useState(false);
 
@@ -63,6 +68,17 @@ const SettingsScreen = ({ navigation }) => {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Text style={[styles.sectionLabel, { color: C.TEXT_SECONDARY }]}>Appearance</Text>
+        <View style={[styles.card, { backgroundColor: C.CARD, borderColor: C.BORDER }]}>
+          <View style={styles.settingRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.settingTitle, { color: C.TEXT }]}>Theme</Text>
+              <Text style={[styles.settingDesc, { color: C.TEXT_SECONDARY }]}>Choose how CRIXONE looks</Text>
+            </View>
+            <SegmentedTabs compact value={mode} onChange={pickTheme} options={THEME_OPTIONS} />
+          </View>
+        </View>
+
         {/* Effects Section */}
         <Text style={[styles.sectionLabel, { color: C.TEXT_SECONDARY }]}>Effects</Text>
         <View style={[styles.card, { backgroundColor: C.CARD, borderColor: C.BORDER }]}>
