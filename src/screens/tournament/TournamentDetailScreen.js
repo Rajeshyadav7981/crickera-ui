@@ -359,12 +359,14 @@ const TournamentDetailScreen = ({ navigation, route }) => {
   }, [teams, stages, tournament?.overs_per_match, tournament?.name]);
 
   const handleMatchCardPress = useCallback((match) => {
-    if (match.status === 'live' || match.status === 'in_progress') {
+    const live = match.status === 'live' || match.status === 'in_progress';
+    const mine = !!user?.id && (match.created_by ?? tournament?.created_by) === user.id;
+    if (live && mine) {
       navigation.navigate('LiveScoring', { matchId: match.id });
     } else {
       navigation.navigate('MatchDetail', { matchId: match.id, teams });
     }
-  }, [navigation, teams]);
+  }, [navigation, teams, user?.id, tournament?.created_by]);
 
   const handleSwapOrPress = useCallback((match) => {
     const isKnockout = match.match_type && match.match_type !== 'group_stage';

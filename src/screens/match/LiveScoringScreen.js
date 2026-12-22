@@ -100,7 +100,7 @@ const LiveScoringScreen = ({ navigation, route }) => {
   const { width: SCREEN_WIDTH } = useWindowDimensions();
   const toast = useToast();
   const insets = useSafeAreaInsets();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { matchId } = route.params;
   const [state, setState] = useState(null);
   const [matchData, setMatchData] = useState(null);
@@ -225,6 +225,9 @@ const LiveScoringScreen = ({ navigation, route }) => {
   }, [matchId]));
 
   const isCreator = user?.id === matchData?.created_by;
+  useEffect(() => {
+    if (matchData && !authLoading && !isCreator) navigation.replace('MatchDetail', { matchId });
+  }, [matchData, authLoading, isCreator, navigation, matchId]);
 
   const commentaryQ = useCommentary(matchId, state?.innings_number, { enabled: !!state?.innings_number });
   const recentBalls = useMemo(() => {

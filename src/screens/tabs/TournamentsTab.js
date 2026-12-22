@@ -7,6 +7,7 @@ import {
 import { InteractionManager } from '../../utils/interactionManager';
 import { Image as ExpoImage } from 'expo-image';
 import { FlashList } from '@shopify/flash-list';
+import { useAuth } from '../../context/AuthContext';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tournamentsAPI, matchesAPI } from '../../services/api';
@@ -81,6 +82,11 @@ const TournamentsTab = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const requireAuth = useRequireAuth();
+  const { user } = useAuth();
+  const openMatch = useCallback((m) => {
+    const live = m.status === 'live' || m.status === 'in_progress';
+    navigation.navigate(live && user?.id && m.created_by === user.id ? 'LiveScoring' : 'MatchDetail', { matchId: m.id });
+  }, [navigation, user?.id]);
   useLocation(true);
   const { width: SCREEN_WIDTH } = useWindowDimensions();
 
@@ -434,15 +440,9 @@ const TournamentsTab = () => {
     <MatchCard
       match={m}
       style={{ marginBottom: 10 }}
-      onPress={() => {
-        if (m.status === 'live' || m.status === 'in_progress') {
-          navigation.navigate('LiveScoring', { matchId: m.id });
-        } else {
-          navigation.navigate('MatchDetail', { matchId: m.id });
-        }
-      }}
+      onPress={() => openMatch(m)}
     />
-  ), [navigation]);
+  ), [openMatch]);
 
   /* ═══════════════════════════════════ */
   /* TOURNAMENTS LIST HEADER            */
@@ -513,7 +513,7 @@ const TournamentsTab = () => {
                 key={m.id}
                 match={m}
                 width={310}
-                onPress={() => navigation.navigate('LiveScoring', { matchId: m.id })}
+                onPress={() => openMatch(m)}
               />
             ))}
           </ScrollView>
