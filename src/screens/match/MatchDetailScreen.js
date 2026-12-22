@@ -1388,15 +1388,6 @@ const MatchDetailScreen = ({ navigation, route }) => {
                 <Text style={st.actionBtnText}>{action.label}</Text>
               </TouchableOpacity>
             )}
-            {!isCreator && isLive && (
-              <TouchableOpacity
-                style={[st.actionBtn, { backgroundColor: COLORS.ACCENT_DARK }]}
-                activeOpacity={0.8}
-                onPress={() => navigation.replace('LiveScoring', { matchId })}
-              >
-                <Text style={st.actionBtnText}>Watch Live</Text>
-              </TouchableOpacity>
-            )}
 
             {/* Empty state for upcoming */}
             {match.status === 'upcoming' && !scorecard && (
