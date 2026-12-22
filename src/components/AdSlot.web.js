@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { COLORS, FONTS } from '../theme';
+import { MONETIZATION_ENABLED } from '../utils/features';
 
 const CLIENT = (process.env.EXPO_PUBLIC_ADSENSE_CLIENT || '').trim();
 const DEFAULT_SLOT = (process.env.EXPO_PUBLIC_ADSENSE_SLOT || '').trim();
@@ -22,7 +23,7 @@ const loadScript = () => {
   document.head.appendChild(el);
 };
 
-export default function AdSlot({ placement, style }) {
+function WebAdSlot({ placement, style }) {
   const slot = (SLOTS[placement] || '').trim() || DEFAULT_SLOT;
   const live = Boolean(CLIENT && slot);
   const requested = useRef(false);
@@ -78,3 +79,5 @@ const s = StyleSheet.create({
   label: { ...FONTS.semibold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: COLORS.TEXT_MUTED },
   hint: { ...FONTS.regular, fontSize: 11, marginTop: 4, color: COLORS.TEXT_HINT },
 });
+
+export default MONETIZATION_ENABLED ? WebAdSlot : () => null;
