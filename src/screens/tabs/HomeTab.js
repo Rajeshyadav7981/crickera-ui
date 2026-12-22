@@ -231,10 +231,19 @@ const HomeTab = () => {
       refreshLocation();
       const changed = seenVersionRef.current !== getDataVersion();
       seenVersionRef.current = getDataVersion();
-      fetchData(changed);
+      fetchData(changed || hasLiveRef.current);
     });
     return () => task.cancel();
   }, [fetchData, refreshLocation]));
+
+  const hasLive = myMatches.some(m => m.status === 'in_progress' || m.status === 'live');
+  const hasLiveRef = useRef(hasLive);
+  hasLiveRef.current = hasLive;
+  useFocusEffect(useCallback(() => {
+    if (!hasLive) return undefined;
+    const id = setInterval(() => fetchData(true), 15000);
+    return () => clearInterval(id);
+  }, [hasLive, fetchData]));
 
   const getStatusColors = useCallback((status) => {
     const cfg = STATUS_CONFIG[status];
