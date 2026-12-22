@@ -108,7 +108,7 @@ const ProfileTab = () => {
         showsVerticalScrollIndicator={false}
       >
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }], alignItems: 'center' }}>
-          <LinearGradient colors={[COLORS.BG_DEEP, '#1E293B', COLORS.BG_DEEP]} style={s.guestHero}>
+          <LinearGradient colors={[COLORS.CARD, COLORS.SURFACE, COLORS.CARD]} style={s.guestHero}>
             <View style={s.guestIconCircle}>
               <Icon name="profile" size={40} color={COLORS.ACCENT} />
             </View>
