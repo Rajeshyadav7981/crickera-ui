@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONTS } from '../../theme';
@@ -88,7 +88,7 @@ const HelpScreen = ({ navigation }) => {
 
         {/* App Info */}
         <View style={styles.appInfo}>
-          <Text style={styles.appInfoText}>CRIXONE v1.0.0</Text>
+          <Text style={styles.appInfoText}>{Platform.OS === 'web' ? 'CRIXONE' : 'CRIXONE v1.0.0'}</Text>
           <Text style={styles.appInfoText}>Made with {'\u2764'} for cricket</Text>
         </View>
       </ScrollView>
