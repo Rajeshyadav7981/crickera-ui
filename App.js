@@ -6,6 +6,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { initHaptics } from './src/utils/haptics';
 import queryClient from './src/hooks/useQueryClient';
 import { ThemeProvider, useThemeContext } from './src/context/ThemeContext';
+import { COLORS } from './src/theme';
 import { AuthProvider } from './src/context/AuthContext';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { ToastProvider } from './src/components/Toast';
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
   mobileFrame: {
     width: 390,
     height: 844,
-    backgroundColor: '#0D0D0D',
+    backgroundColor: COLORS.BG,
     borderRadius: 20,
     overflow: 'hidden',
     shadowColor: '#E53935',

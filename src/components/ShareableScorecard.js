@@ -113,7 +113,7 @@ export default ShareableScorecard;
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#0D0D0D',
+    backgroundColor: COLORS.BG,
     borderRadius: 20,
     padding: 20,
     width: 340,

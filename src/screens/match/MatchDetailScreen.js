@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import api, { matchesAPI, scoringAPI } from '../../services/api';
 import matchWS from '../../services/websocket';
-import { COLORS, FONTS } from '../../theme';
+import { COLORS, GRADIENTS, FONTS } from '../../theme';
 import { isAvatarKey } from '../../constants/avatars';
 import BackButton from '../../components/BackButton';
 import CelebrationOverlay from '../../components/CelebrationOverlay';
@@ -948,13 +948,13 @@ const MatchDetailScreen = ({ navigation, route }) => {
                 heroImageUri ? (
                   // Real image: darken for legibility, gradient top→bottom
                   <LinearGradient
-                    colors={['rgba(0,0,0,0.25)', 'rgba(0,0,0,0.75)']}
+                    colors={GRADIENTS.PHOTO_SHADE}
                     style={StyleSheet.absoluteFill}
                   />
                 ) : (
                   // No image: team-color gradient background
                   <LinearGradient
-                    colors={[winnerColor + 'E6', winnerColor + '99', '#0D0D0D']}
+                    colors={[winnerColor + GRADIENTS.TEAM_TINT[0], winnerColor + GRADIENTS.TEAM_TINT[1], COLORS.CARD]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={StyleSheet.absoluteFill}
@@ -1335,7 +1335,7 @@ const MatchDetailScreen = ({ navigation, route }) => {
                 {/* Bowler */}
                 {liveState.bowler && (
                   <>
-                    <View style={[st.miniTHead, { borderTopWidth: 1, borderTopColor: '#E2E8F0' }]}>
+                    <View style={[st.miniTHead, { borderTopWidth: 1, borderTopColor: COLORS.BORDER }]}>
                       <Text style={[st.miniTh, { flex: 1, textAlign: 'left' }]}>BOWLER</Text>
                       <Text style={st.miniTh}>O</Text>
                       <Text style={st.miniTh}>M</Text>
@@ -2317,7 +2317,7 @@ const st = StyleSheet.create({
   // give it a minimum height so the image is visible and clip children to the
   // rounded corners.
   scoreHeroCompleted: {
-    backgroundColor: '#111',
+    backgroundColor: COLORS.CARD,
     minHeight: 220,
     borderRadius: 16,
     overflow: 'hidden',

@@ -4,7 +4,8 @@
  * Used in MyMatches, MyTournaments, HomeTab, CreateMatch search dropdowns.
  *
  * Props:
- *   value, onChangeText, placeholder, onClear, autoFocus, style, inputStyle
+ *   value, onChangeText, placeholder, onClear, autoFocus, style, inputStyle,
+ *   right (element shown at the end, e.g. a search-mode switch), autoCapitalize
  */
 import React from 'react';
 import { View, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
@@ -17,6 +18,8 @@ const SearchBar = ({
   placeholder = 'Search…',
   onClear,
   autoFocus = false,
+  autoCapitalize,
+  right,
   style,
   inputStyle,
 }) => {
@@ -35,6 +38,8 @@ const SearchBar = ({
         placeholder={placeholder}
         placeholderTextColor={COLORS.TEXT_HINT}
         autoFocus={autoFocus}
+        autoCapitalize={autoCapitalize}
+        autoCorrect={false}
         returnKeyType="search"
       />
       {value?.length > 0 && (
@@ -42,6 +47,7 @@ const SearchBar = ({
           <MaterialCommunityIcons name="close-circle" size={18} color={COLORS.TEXT_MUTED} />
         </TouchableOpacity>
       )}
+      {right}
     </View>
   );
 };
@@ -51,12 +57,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
-    backgroundColor: COLORS.SURFACE,
-    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.CARD,
+    borderRadius: RADIUS.xl,
     borderWidth: 1,
     borderColor: COLORS.BORDER,
     paddingHorizontal: SPACING.md + 2,
-    height: 44,
+    height: 46,
   },
   input: {
     fontFamily: FONTS.family,    flex: 1,
