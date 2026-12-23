@@ -322,7 +322,7 @@ const TournamentDetailScreen = ({ navigation, route }) => {
   const handleShare = async () => {
     try {
       const { getTournamentLink } = require('../../services/linking');
-      const link = getTournamentLink(tournamentId);
+      const link = getTournamentLink(tournamentId, { code: data?.tournament?.tournament_code, title: data?.tournament?.name });
       const result = await shareContent({
         message: `Check out ${data?.tournament?.name || 'this tournament'} on CRIXONE\n${link}`,
         url: link,
@@ -1510,7 +1510,7 @@ const TournamentDetailScreen = ({ navigation, route }) => {
               </View>
               <Text style={styles.rankingTitle}>{title}</Text>
             </View>
-            <TouchableOpacity onPress={() => navigation.navigate('Leaderboard', { tournamentId })}>
+            <TouchableOpacity onPress={() => navigation.navigate('Leaderboard', { tournamentId, tournamentCode: data?.tournament?.tournament_code, tournamentName: data?.tournament?.name })}>
               <Text style={[styles.rankingLink, { color: theme.color }]}>Full Board ›</Text>
             </TouchableOpacity>
           </View>
