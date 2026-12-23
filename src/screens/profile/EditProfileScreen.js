@@ -10,7 +10,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthGate } from '../../hooks/useRequireAuth';
 import { usersAPI } from '../../services/api';
 import { COLORS, FONTS } from '../../theme';
-import { Image } from 'expo-image';
 import { PROFILE_AVATARS } from '../../constants/avatars';
 import Avatar from '../../components/Avatar';
 import BackButton from '../../components/BackButton';
@@ -188,7 +187,7 @@ const EditProfileScreen = ({ navigation }) => {
                       style={[styles.avatarTile, selected && styles.avatarTileSelected]}
                     >
                       {a.image ? (
-                        <Image source={a.image} style={styles.avatarTileImage} contentFit="cover" />
+                        <Image source={a.image} style={styles.avatarTileImage} resizeMode="cover" />
                       ) : (
                         <MaterialCommunityIcons name={a.icon} size={28} color="#fff" />
                       )}
