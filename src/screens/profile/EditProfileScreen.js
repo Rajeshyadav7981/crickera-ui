@@ -438,16 +438,16 @@ const styles = StyleSheet.create({
   avatarPreview: { width: 100, height: 100 },
   avatarGrid: {
     flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center',
-    gap: 12, marginTop: 16, maxWidth: 380, alignSelf: 'center',
+    gap: 10, marginTop: 16, maxWidth: 340, alignSelf: 'center',
   },
   avatarTile: {
-    width: 64, height: 64, borderRadius: 32, overflow: 'hidden',
+    width: 58, height: 58, borderRadius: 29, overflow: 'hidden',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 2, borderColor: 'transparent',
     shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 }, elevation: 3,
   },
-  avatarTileImage: { width: 60, height: 60, borderRadius: 30 },
+  avatarTileImage: { width: 54, height: 54, borderRadius: 27 },
   avatarTileSelected: { borderColor: COLORS.ACCENT },
   tileCheck: {
     position: 'absolute', top: -2, right: -2,
