@@ -306,7 +306,7 @@ const LeaderboardScreen = ({ route }) => {
   const handleShare = async () => {
     try {
       const { getTournamentLink } = require('../../services/linking');
-      const link = getTournamentLink(tournamentId);
+      const link = getTournamentLink(tournamentId, { code: route.params?.tournamentCode, title: route.params?.tournamentName });
       const result = await shareContent({
         message: `Check out the leaderboard on CRIXONE\n${link}`,
         url: link,

@@ -503,14 +503,14 @@ const MatchDetailScreen = ({ navigation, route }) => {
       const { getMatchLink } = require('../../services/linking');
       const tA = getTeamShort(match?.team_a_id);
       const tB = getTeamShort(match?.team_b_id);
-      const link = getMatchLink(matchId);
+      const link = getMatchLink(matchId, { code: match?.match_code, title: `${getTeamName(match?.team_a_id)} vs ${getTeamName(match?.team_b_id)}` });
       const result = await shareContent({
         message: `${tA} vs ${tB} - Match on CRIXONE\n${link}`,
         url: link,
       });
       if (result === 'copied') toast.success('Link copied');
     } catch (e) {}
-  }, [match?.team_a_id, match?.team_b_id, matchId]);
+  }, [match, matchId]);
 
   const formatDate = (dateStr) => {
     if (!dateStr) return '';
