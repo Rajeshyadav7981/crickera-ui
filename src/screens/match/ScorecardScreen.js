@@ -131,7 +131,7 @@ const ScorecardScreen = ({ navigation, route }) => {
       ).join('\n');
       const pom = data.top_performers?.player_of_match;
       const pomLine = pom ? `\nPlayer of the Match: ${pom.player_name}` : '';
-      const link = getScorecardLink(matchId);
+      const link = getScorecardLink(matchId, { code: data.match_code, title: `${data.team_a_name} vs ${data.team_b_name}` });
       const result = await shareContent({
         message: `Match Summary\n${data.result || ''}\n${scores}${pomLine}\n${link}`,
         url: link,

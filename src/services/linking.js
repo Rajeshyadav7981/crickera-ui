@@ -74,6 +74,13 @@ const LINK_BASE = Platform.OS === 'web' && !process.env.EXPO_PUBLIC_SHARE_BASE_U
   ? window.location.origin
   : `${SHARE_BASE}/share`;
 
-export const getMatchLink = (matchId) => `${LINK_BASE}/match/${matchId}`;
-export const getScorecardLink = (matchId) => `${LINK_BASE}/match/${matchId}/scorecard`;
-export const getTournamentLink = (tournamentId) => `${LINK_BASE}/tournament/${tournamentId}`;
+const slug = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '').replace(/^vs$/, '');
+const named = (kind, { code, title } = {}) =>
+  (code && LINK_BASE.endsWith('/share') ? `${SHARE_BASE}/${kind}/${[slug(title), code].filter(Boolean).join('-')}` : null);
+
+export const getMatchLink = (matchId, info) => named('m', info) || `${LINK_BASE}/match/${matchId}`;
+export const getScorecardLink = (matchId, info) => {
+  const link = named('m', info);
+  return link ? `${link}/scorecard` : `${LINK_BASE}/match/${matchId}/scorecard`;
+};
+export const getTournamentLink = (tournamentId, info) => named('t', info) || `${LINK_BASE}/tournament/${tournamentId}`;
