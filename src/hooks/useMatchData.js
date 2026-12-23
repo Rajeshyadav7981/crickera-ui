@@ -139,19 +139,19 @@ export const useBroadcast = (matchId, options = {}) => {
 
 const COMM_PAGE_SIZE = 30;
 
-export const useCommentary = (matchId, inningsNumber, options = {}) => {
+export const useCommentary = (matchId, inningsNumber, { pageSize = COMM_PAGE_SIZE, ...options } = {}) => {
   return useInfiniteQuery({
     queryKey: MATCH_KEYS.commentary(matchId, inningsNumber),
     queryFn: async ({ pageParam = 0 }) => {
       const res = await scoringAPI.commentary(
-        matchId, inningsNumber, COMM_PAGE_SIZE, pageParam,
+        matchId, inningsNumber, pageSize, pageParam,
       );
       return { items: res.data || [], offset: pageParam };
     },
     enabled: !!matchId && !!inningsNumber,
     initialPageParam: 0,
     getNextPageParam: (lastPage) => {
-      if (!lastPage.items || lastPage.items.length < COMM_PAGE_SIZE) return undefined;
+      if (!lastPage.items || lastPage.items.length < pageSize) return undefined;
       return lastPage.offset + lastPage.items.length;
     },
     staleTime: 20_000,
