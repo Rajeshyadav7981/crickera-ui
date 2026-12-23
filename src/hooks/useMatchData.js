@@ -173,6 +173,7 @@ export const useMatchInvalidators = (matchId) => {
     if (!matchId) return;
     qc.invalidateQueries({ queryKey: MATCH_KEYS.liveState(matchId) });
     qc.invalidateQueries({ queryKey: MATCH_KEYS.scorecard(matchId) });
+    qc.invalidateQueries({ queryKey: ['match', matchId, 'commentary'] });
   }, [qc, matchId]);
 
   const invalidateInnings = useCallback((innNum) => {
