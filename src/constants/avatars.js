@@ -3,39 +3,35 @@
 // string (e.g. "avatar:b3" / "tav:2") in the same field that used to hold an
 // uploaded image URL. Nothing is uploaded; the app renders these locally.
 //
-// Each entry renders by preference: image (future branded asset) > emoji > icon.
-// Profile avatars use person emojis (men & women, varied hairstyles); tournament
-// logos use cricket-themed MaterialCommunityIcons glyphs.
-//
-// All gradients stay on-brand: blue → dark (the app is blue #1E88E5 on black),
-// with each avatar a slightly different blue shade/depth so they're still
-// distinguishable.
+// Profile avatars are illustrated half-body portraits in assets/avatars;
+// tournament logos use cricket-themed MaterialCommunityIcons glyphs.
 //
 // Keys are intentionally STABLE so any profile already saved with a key keeps
 // working — only what the key renders may change. Never rename a key.
-//
-// FUTURE: to swap in real branded portrait assets, set
-// `image: require('../../assets/avatars/foo.png')` on an entry — the renderers
-// prefer `image` when present and fall back to emoji/icon.
 
-// 14 people avatars — 9 men + 5 women, young, different hairstyles/looks.
-// (Cricket audience skews male, so the set is intentionally men-heavy.)
+const img = {
+  m1: require('../../assets/avatars/m1.png'), m2: require('../../assets/avatars/m2.png'),
+  m3: require('../../assets/avatars/m3.png'), m4: require('../../assets/avatars/m4.png'),
+  m5: require('../../assets/avatars/m5.png'), w1: require('../../assets/avatars/w1.png'),
+  w2: require('../../assets/avatars/w2.png'), w3: require('../../assets/avatars/w3.png'),
+  w4: require('../../assets/avatars/w4.png'), w5: require('../../assets/avatars/w5.png'),
+};
+const person = (key, image, colors) => ({ key, image, colors });
+
 export const PROFILE_AVATARS = [
-  { key: 'avatar:b1', emoji: '👦',    colors: ['#64B5F6', '#1976D2'], image: null }, // young, short hair
-  { key: 'avatar:b2', emoji: '👨',    colors: ['#42A5F5', '#1565C0'], image: null }, // man
-  { key: 'avatar:b3', emoji: '👨‍🦱', colors: ['#2196F3', '#0D47A1'], image: null }, // curly hair
-  { key: 'avatar:b4', emoji: '👨‍🦰', colors: ['#1E88E5', '#0A1F44'], image: null }, // red hair
-  { key: 'avatar:b5', emoji: '🧔',    colors: ['#3B82F6', '#1E293B'], image: null }, // beard
-  { key: 'avatar:b6', emoji: '👨‍🦲', colors: ['#0EA5E9', '#0C4A6E'], image: null }, // bald
-  { key: 'avatar:b7', emoji: '👨‍🎓', colors: ['#4F8FE0', '#0D1B2A'], image: null }, // graduate
-  { key: 'avatar:b8', emoji: '👲',    colors: ['#5B8DEF', '#0F172A'], image: null }, // cap
-  { key: 'avatar:b9', emoji: '👳‍♂️', colors: ['#60A5FA', '#1E40AF'], image: null }, // turban
-  { key: 'avatar:g1', emoji: '👧',    colors: ['#38BDF8', '#0369A1'], image: null }, // young girl
-  { key: 'avatar:g2', emoji: '👩',    colors: ['#7FB4F0', '#1565C0'], image: null }, // straight hair
-  { key: 'avatar:g3', emoji: '👩‍🦱', colors: ['#5EA8F0', '#123A6B'], image: null }, // curly hair
-  { key: 'avatar:g4', emoji: '👩‍🦰', colors: ['#74B3F2', '#1E3A8A'], image: null }, // red hair
-  { key: 'avatar:g5', emoji: '🧕',    colors: ['#4DA0E8', '#0A2540'], image: null }, // headscarf
+  person('avatar:b1', img.m1, ['#7CC4FF', '#1E88E5']),
+  person('avatar:b2', img.m2, ['#FFD98A', '#F59E0B']),
+  person('avatar:b4', img.m3, ['#9BE7C4', '#10B981']),
+  person('avatar:b5', img.m4, ['#FFB4A2', '#EF4444']),
+  person('avatar:b3', img.m5, ['#C9B6FF', '#7C3AED']),
+  person('avatar:g2', img.w1, ['#FFB8D9', '#EC4899']),
+  person('avatar:g1', img.w2, ['#A5F3FC', '#06B6D4']),
+  person('avatar:g4', img.w3, ['#FED7AA', '#F97316']),
+  person('avatar:g5', img.w4, ['#BBF7D0', '#22C55E']),
+  person('avatar:g3', img.w5, ['#BFDBFE', '#3B82F6']),
 ];
+
+const RETIRED_AVATARS = { 'avatar:b6': 'avatar:b1', 'avatar:b7': 'avatar:b3', 'avatar:b8': 'avatar:b2', 'avatar:b9': 'avatar:b5' };
 
 // 6 cricket-themed tournament logo presets (vector icons), blue/black gradients.
 export const TOURNAMENT_AVATARS = [
@@ -49,6 +45,7 @@ export const TOURNAMENT_AVATARS = [
 
 const _byKey = {};
 [...PROFILE_AVATARS, ...TOURNAMENT_AVATARS].forEach((a) => { _byKey[a.key] = a; });
+Object.entries(RETIRED_AVATARS).forEach(([old, now]) => { _byKey[old] = _byKey[now]; });
 
 // True for any preset-avatar key (profile or tournament).
 export const isAvatarKey = (v) =>
