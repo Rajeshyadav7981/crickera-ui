@@ -1,5 +1,5 @@
 // Shot zones + commentary templates for the ShotZonePicker.
-// 8 zones around the pitch. Angles are in degrees, measured clockwise from
+// 10 zones around the pitch, covering the full circle. Angles are in degrees, measured clockwise from
 // NORTH (= bowler's end, straight ahead from the batsman's perspective).
 // These values assume a RIGHT-HAND batter (off side = east/right on screen).
 // Flip is handled at render time by mirroring x-coords.
@@ -10,13 +10,13 @@ export const ZONES = [
   { id: 'cover',       label: 'Cover',       side: 'off',  start: 50,    end: 85 },
   { id: 'point',       label: 'Point',       side: 'off',  start: 85,    end: 125 },
   { id: 'third_man',   label: 'Third man',   side: 'off',  start: 125,   end: 160 },
+  { id: 'behind',      label: 'Behind',      side: 'v',    start: 160,   end: 200 },
   { id: 'fine_leg',    label: 'Fine leg',    side: 'leg',  start: 200,   end: 235 },
   { id: 'square_leg',  label: 'Square leg',  side: 'leg',  start: 235,   end: 275 },
   { id: 'mid_wicket',  label: 'Mid-wicket',  side: 'leg',  start: 275,   end: 315 },
   { id: 'mid_on',      label: 'Mid-on',      side: 'leg',  start: 315,   end: 345 },
 ];
 
-// The rear wedge (157.5° to 202.5°) is left as the keeper zone — un-tappable.
 
 // Labels swap for boundaries (4s become "Deep ___").
 export const zoneLabelForRuns = (zoneId, isBoundary) => {
@@ -29,6 +29,7 @@ export const zoneLabelForRuns = (zoneId, isBoundary) => {
     cover: 'Deep cover',
     point: 'Deep point',
     third_man: 'Third man',
+    behind: 'Behind',
     fine_leg: 'Fine leg',
     square_leg: 'Deep square leg',
     mid_wicket: 'Deep mid-wicket',
@@ -87,6 +88,12 @@ const C = {
     couple:   ['flicked wide of mid-wicket, two', 'two to mid-wicket, good running', 'punched wide of mid-wicket', 'worked to mid-wicket, couple'],
     four:     ['whipped past mid-wicket for four', 'clipped off the pads to the fence', 'lofted drive to deep mid-wicket', 'cracking flick, boundary'],
     six:      ['launched over deep mid-wicket, huge six', 'slog over mid-wicket, gone', 'into the stands over mid-wicket', 'clean swing, maximum to mid-wicket'],
+  },
+  behind: {
+    single:   ['dabbed behind the keeper for one', 'edged fine, single taken', 'glanced straight behind, one run', 'run down past the keeper'],
+    couple:   ['guided behind the wicket, two taken', 'edged past the keeper, they come back for two', 'scooped behind, couple of runs', 'fine behind the stumps, two'],
+    four:     ['edged over the keeper, four', 'scooped straight behind for four', 'ramped over the keeper to the fence', 'fine behind the wicket, no stopping it'],
+    six:      ['scooped over the keeper for six!', 'ramped straight behind, all the way', 'over the keeper and into the stands', 'audacious scoop, maximum'],
   },
   mid_on: {
     single:   ['pushed to mid-on for one', 'worked to mid-on', 'tapped to mid-on, called through', 'driven to mid-on, single'],

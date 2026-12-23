@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { fmtRate } from '../../utils/matchFormat';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   RefreshControl, ActivityIndicator,
@@ -219,7 +220,7 @@ const LeaderboardScreen = ({ route }) => {
             runs: b.runs,
             innings: b.innings || 0,
             average: b.average || 0,
-            strikeRate: b.strike_rate || (b.balls ? (b.runs / b.balls * 100).toFixed(1) : 0),
+            strikeRate: fmtRate(b.strike_rate || (b.balls ? (b.runs / b.balls) * 100 : 0)),
             fours: b.fours,
             sixes: b.sixes,
             highest: b.highest || b.runs,
@@ -232,7 +233,7 @@ const LeaderboardScreen = ({ route }) => {
           name: top.player_name || top.name,
           team: top.team_name || '',
           points: top.runs,
-          impact: top.strike_rate,
+          impact: fmtRate(top.strike_rate),
         });
       }
 

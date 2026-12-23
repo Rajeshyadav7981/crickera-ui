@@ -102,3 +102,8 @@ export const resultLine = (m) => {
   }
   return `${name} won`;
 };
+
+export const fmtRate = (value, digits = 1) => {
+  const n = Number(value);
+  return value == null || value === '' || !Number.isFinite(n) ? '-' : n.toFixed(digits);
+};
