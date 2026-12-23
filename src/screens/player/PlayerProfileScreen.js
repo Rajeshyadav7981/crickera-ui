@@ -9,6 +9,7 @@ import { playersAPI, usersAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS, FONTS } from '../../theme';
 import BackButton from '../../components/BackButton';
+import { fmtRate } from '../../utils/matchFormat';
 import Icon from '../../components/Icon';
 import Avatar from '../../components/Avatar';
 import Skeleton from '../../components/Skeleton';
@@ -253,16 +254,13 @@ const PlayerProfileScreen = ({ navigation, route }) => {
     return rounded % 1 === 0 ? Math.floor(rounded) : rounded.toFixed(1);
   };
 
-  const fmtDec = (val) => {
-    if (val == null || val === '-') return '-';
-    return typeof val === 'number' ? val.toFixed(2) : val;
-  };
+  const fmtDec = (val) => fmtRate(val, 2);
 
   // === NEW: Hero primary stats (big 3-card row) — unified ACCENT palette ===
   const battingPrimary = [
     { label: 'Runs', value: activeBat?.runs ?? 0, icon: 'run-fast' },
     { label: 'Average', value: fmtDec(activeBat?.average), icon: 'chart-line' },
-    { label: 'Strike Rate', value: fmtDec(activeBat?.strike_rate), icon: 'speedometer' },
+    { label: 'Strike Rate', value: fmtRate(activeBat?.strike_rate), icon: 'speedometer' },
   ];
 
   const bowlingPrimary = [
