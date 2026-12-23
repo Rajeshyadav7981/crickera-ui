@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthGate } from '../../hooks/useRequireAuth';
 import { usersAPI } from '../../services/api';
 import { COLORS, FONTS } from '../../theme';
+import { Image } from 'expo-image';
 import { PROFILE_AVATARS } from '../../constants/avatars';
 import Avatar from '../../components/Avatar';
 import BackButton from '../../components/BackButton';
@@ -186,8 +187,8 @@ const EditProfileScreen = ({ navigation }) => {
                       end={{ x: 1, y: 1 }}
                       style={[styles.avatarTile, selected && styles.avatarTileSelected]}
                     >
-                      {a.emoji ? (
-                        <Text style={{ fontSize: 28 }}>{a.emoji}</Text>
+                      {a.image ? (
+                        <Image source={a.image} style={styles.avatarTileImage} contentFit="cover" />
                       ) : (
                         <MaterialCommunityIcons name={a.icon} size={28} color="#fff" />
                       )}
@@ -438,16 +439,17 @@ const styles = StyleSheet.create({
   avatarPreview: { width: 100, height: 100 },
   avatarGrid: {
     flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center',
-    gap: 14, marginTop: 16, maxWidth: 344, alignSelf: 'center',
+    gap: 12, marginTop: 16, maxWidth: 380, alignSelf: 'center',
   },
   avatarTile: {
-    width: 56, height: 56, borderRadius: 28,
+    width: 64, height: 64, borderRadius: 32, overflow: 'hidden',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 2, borderColor: 'transparent',
     shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 }, elevation: 3,
   },
-  avatarTileSelected: { borderColor: COLORS.TEXT },
+  avatarTileImage: { width: 60, height: 60, borderRadius: 30 },
+  avatarTileSelected: { borderColor: COLORS.ACCENT },
   tileCheck: {
     position: 'absolute', top: -2, right: -2,
     width: 18, height: 18, borderRadius: 9, backgroundColor: COLORS.ACCENT,
