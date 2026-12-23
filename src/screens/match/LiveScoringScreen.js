@@ -229,11 +229,10 @@ const LiveScoringScreen = ({ navigation, route }) => {
     if (matchData && !authLoading && !isCreator) navigation.replace('MatchDetail', { matchId });
   }, [matchData, authLoading, isCreator, navigation, matchId]);
 
-  const commentaryQ = useCommentary(matchId, state?.innings_number, { enabled: !!state?.innings_number });
+  const commentaryQ = useCommentary(matchId, state?.innings_number, { enabled: !!state?.innings_number, pageSize: 18 });
   const recentBalls = useMemo(() => {
     const pages = commentaryQ.data?.pages || [];
-    const all = pages.flatMap(p => p.items || []);
-    return all.slice(0, 30);
+    return pages.flatMap(p => p.items || []);
   }, [commentaryQ.data]);
 
   const overGroups = useMemo(() => {
@@ -1184,112 +1183,6 @@ const LiveScoringScreen = ({ navigation, route }) => {
           </View>
         )}
 
-        {overGroups.length > 0 && (
-          <View style={s.commentarySection}>
-            <View style={s.commentarySectionHeader}>
-              <View style={s.commentarySectionDot} />
-              <Text style={s.commentarySectionTitle}>COMMENTARY</Text>
-            </View>
-
-            {overGroups.map((g, gi) => {
-              const isOverComplete = g.balls.filter(b => b.is_legal !== false).length >= 6;
-              return (
-                <View key={`over-${g.over}`} style={s.overCard}>
-                  <View style={s.overCardHeader}>
-                    <View style={s.overCardHeaderLeft}>
-                      <View style={s.overChip}>
-                        <Text style={s.overChipText}>OVER {g.over + 1}</Text>
-                      </View>
-                      <View>
-                        <Text style={s.overBowlerLabel}>BOWLING</Text>
-                        <Text style={s.overBowlerName}>{g.bowlerName || '—'}</Text>
-                      </View>
-                    </View>
-                    <View style={s.overCardHeaderRight}>
-                      <Text style={s.overRunsBig}>{g.runs}</Text>
-                      <Text style={s.overRunsLabel}>RUN{g.runs === 1 ? '' : 'S'}</Text>
-                      {g.wkts > 0 && (
-                        <View style={s.overWktsPill}>
-                          <Text style={s.overWktsPillText}>{g.wkts}W</Text>
-                        </View>
-                      )}
-                    </View>
-                  </View>
-
-                  <View style={s.overStripRow}>
-                    {g.ballLabels.map((lbl, bi) => {
-                      const kind = lbl === 'W' ? 'wicket'
-                        : lbl === '4' ? 'four'
-                        : lbl === '6' ? 'six'
-                        : lbl === '0' ? 'dot'
-                        : (lbl === 'wd' || lbl === 'nb' || lbl === 'b' || lbl === 'lb') ? 'extra'
-                        : 'default';
-                      return (
-                        <View key={bi} style={[s.bigBall, s[`bigBall_${kind}`]]}>
-                          <Text style={[s.bigBallText, s[`bigBallText_${kind}`]]}>{lbl}</Text>
-                        </View>
-                      );
-                    })}
-                    {isOverComplete && gi === 0 && (
-                      <View style={s.overEndPill}>
-                        <View style={s.overEndDot} />
-                        <Text style={s.overEndPillText}>OVER END</Text>
-                      </View>
-                    )}
-                  </View>
-
-                  <View style={s.overDivider} />
-
-                  <View style={s.overBalls}>
-                    {g.balls.map((b, i) => {
-                      const isW = b.is_wicket;
-                      const isSix = b.is_six || b.batsman_runs === 6;
-                      const isFour = b.is_boundary || b.batsman_runs === 4;
-                      const kind = isW ? 'wicket' : isSix ? 'six' : isFour ? 'four' : null;
-                      const ballLabel = isW ? 'W' : b.is_legal === false
-                        ? (b.extra_type === 'wide' ? 'wd' : b.extra_type === 'noball' ? 'nb' : b.extra_type === 'bye' ? 'b' : 'lb')
-                        : String(b.total_runs ?? 0);
-                      const overText = `${(b.over ?? 0) + 1}.${b.ball ?? 0}`;
-                      const summary = isW
-                        ? `OUT! ${b.dismissed_player_name || b.striker_name || ''}${b.wicket_type ? ` (${b.wicket_type.replace('_', ' ')})` : ''}`
-                        : isSix ? 'SIX! Sent over the rope.'
-                        : isFour ? 'FOUR! Pierced the field.'
-                        : b.extra_type ? `${b.extra_type.toUpperCase()} — ${b.total_runs} run${b.total_runs === 1 ? '' : 's'}`
-                        : b.total_runs === 0 ? 'Dot ball.'
-                        : `${b.total_runs} run${b.total_runs === 1 ? '' : 's'} taken.`;
-                      const isLast = i === g.balls.length - 1;
-                      return (
-                        <View key={`b-${b.over ?? 0}.${b.ball ?? i}`} style={[s.ballRow, !isLast && s.ballRowDivider]}>
-                          <View style={s.ballRowLeft}>
-                            <Text style={s.ballRowOver}>{overText}</Text>
-                            <View style={[s.ballRowPill, s[`bigBall_${kind || 'default'}`]]}>
-                              <Text style={[s.ballRowPillText, s[`bigBallText_${kind || 'default'}`]]}>{ballLabel}</Text>
-                            </View>
-                          </View>
-                          <View style={s.ballRowBody}>
-                            <Text style={s.ballRowBatter}>{b.striker_name || ''}</Text>
-                            <Text
-                              style={[
-                                s.ballRowSummary,
-                                kind === 'wicket' && s.ballRowSummaryWicket,
-                                kind === 'six' && s.ballRowSummarySix,
-                                kind === 'four' && s.ballRowSummaryFour,
-                              ]}
-                              numberOfLines={3}
-                            >
-                              {b.commentary || summary}
-                            </Text>
-                          </View>
-                        </View>
-                      );
-                    })}
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-        )}
-
         {/* ===== FREE HIT INDICATOR ===== */}
         {state.is_free_hit && (
           <View style={s.freeHitBadge}>
@@ -1506,6 +1399,117 @@ const LiveScoringScreen = ({ navigation, route }) => {
                 <Text style={s.viewerBtnText}>Match Info</Text>
               </TouchableOpacity>
             </View>
+          </View>
+        )}
+
+        {overGroups.length > 0 && (
+          <View style={s.commentarySection}>
+            <View style={s.commentarySectionHeader}>
+              <View style={s.commentarySectionDot} />
+              <Text style={s.commentarySectionTitle}>COMMENTARY</Text>
+            </View>
+
+            {overGroups.map((g, gi) => {
+              const isOverComplete = g.balls.filter(b => b.is_legal !== false).length >= 6;
+              return (
+                <View key={`over-${g.over}`} style={s.overCard}>
+                  <View style={s.overCardHeader}>
+                    <View style={s.overCardHeaderLeft}>
+                      <View style={s.overChip}>
+                        <Text style={s.overChipText}>OVER {g.over + 1}</Text>
+                      </View>
+                      <View>
+                        <Text style={s.overBowlerLabel}>BOWLING</Text>
+                        <Text style={s.overBowlerName}>{g.bowlerName || '—'}</Text>
+                      </View>
+                    </View>
+                    <View style={s.overCardHeaderRight}>
+                      <Text style={s.overRunsBig}>{g.runs}</Text>
+                      <Text style={s.overRunsLabel}>RUN{g.runs === 1 ? '' : 'S'}</Text>
+                      {g.wkts > 0 && (
+                        <View style={s.overWktsPill}>
+                          <Text style={s.overWktsPillText}>{g.wkts}W</Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+
+                  <View style={s.overStripRow}>
+                    {g.ballLabels.map((lbl, bi) => {
+                      const kind = lbl === 'W' ? 'wicket'
+                        : lbl === '4' ? 'four'
+                        : lbl === '6' ? 'six'
+                        : lbl === '0' ? 'dot'
+                        : (lbl === 'wd' || lbl === 'nb' || lbl === 'b' || lbl === 'lb') ? 'extra'
+                        : 'default';
+                      return (
+                        <View key={bi} style={[s.bigBall, s[`bigBall_${kind}`]]}>
+                          <Text style={[s.bigBallText, s[`bigBallText_${kind}`]]}>{lbl}</Text>
+                        </View>
+                      );
+                    })}
+                    {isOverComplete && gi === 0 && (
+                      <View style={s.overEndPill}>
+                        <View style={s.overEndDot} />
+                        <Text style={s.overEndPillText}>OVER END</Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <View style={s.overDivider} />
+
+                  <View style={s.overBalls}>
+                    {g.balls.map((b, i) => {
+                      const isW = b.is_wicket;
+                      const isSix = b.is_six || b.batsman_runs === 6;
+                      const isFour = b.is_boundary || b.batsman_runs === 4;
+                      const kind = isW ? 'wicket' : isSix ? 'six' : isFour ? 'four' : null;
+                      const ballLabel = isW ? 'W' : b.is_legal === false
+                        ? (b.extra_type === 'wide' ? 'wd' : b.extra_type === 'noball' ? 'nb' : b.extra_type === 'bye' ? 'b' : 'lb')
+                        : String(b.total_runs ?? 0);
+                      const overText = `${(b.over ?? 0) + 1}.${b.ball ?? 0}`;
+                      const summary = isW
+                        ? `OUT! ${b.dismissed_player_name || b.striker_name || ''}${b.wicket_type ? ` (${b.wicket_type.replace('_', ' ')})` : ''}`
+                        : isSix ? 'SIX! Sent over the rope.'
+                        : isFour ? 'FOUR! Pierced the field.'
+                        : b.extra_type ? `${b.extra_type.toUpperCase()} — ${b.total_runs} run${b.total_runs === 1 ? '' : 's'}`
+                        : b.total_runs === 0 ? 'Dot ball.'
+                        : `${b.total_runs} run${b.total_runs === 1 ? '' : 's'} taken.`;
+                      const isLast = i === g.balls.length - 1;
+                      return (
+                        <View key={`b-${b.over ?? 0}.${b.ball ?? i}`} style={[s.ballRow, !isLast && s.ballRowDivider]}>
+                          <View style={s.ballRowLeft}>
+                            <Text style={s.ballRowOver}>{overText}</Text>
+                            <View style={[s.ballRowPill, s[`bigBall_${kind || 'default'}`]]}>
+                              <Text style={[s.ballRowPillText, s[`bigBallText_${kind || 'default'}`]]}>{ballLabel}</Text>
+                            </View>
+                          </View>
+                          <View style={s.ballRowBody}>
+                            <Text style={s.ballRowBatter}>{b.striker_name || ''}</Text>
+                            <Text
+                              style={[
+                                s.ballRowSummary,
+                                kind === 'wicket' && s.ballRowSummaryWicket,
+                                kind === 'six' && s.ballRowSummarySix,
+                                kind === 'four' && s.ballRowSummaryFour,
+                              ]}
+                              numberOfLines={3}
+                            >
+                              {b.commentary || summary}
+                            </Text>
+                          </View>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+              );
+            })}
+            {commentaryQ.hasNextPage ? (
+              <TouchableOpacity style={s.commMore} onPress={() => commentaryQ.fetchNextPage()} disabled={commentaryQ.isFetchingNextPage} activeOpacity={0.7}>
+                <Text style={s.commMoreText}>{commentaryQ.isFetchingNextPage ? 'Loading…' : 'Show earlier overs'}</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         )}
       </ScrollView>
@@ -2900,6 +2904,8 @@ const s = StyleSheet.create({
   },
   freeHitText: { fontFamily: FONTS.family, fontSize: 13, fontWeight: '700', color: COLORS.LIVE },
 
+  commMore: { alignSelf: 'center', marginTop: 10, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, backgroundColor: COLORS.ACCENT_SOFT },
+  commMoreText: { fontFamily: FONTS.family, fontSize: 13, fontWeight: '700', color: COLORS.ACCENT },
   commentarySection: {
     marginHorizontal: 16,
     marginTop: 14,
