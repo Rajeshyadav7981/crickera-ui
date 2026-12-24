@@ -8,6 +8,7 @@ import { InteractionManager } from '../../utils/interactionManager';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { matchesAPI, teamsAPI, venuesAPI } from '../../services/api';
+import UseTypedLocation from '../../components/UseTypedLocation';
 import { useAuthGate } from '../../hooks/useRequireAuth';
 import { takeCreatedTeam } from '../../utils/createdTeam';
 import { COLORS, FONTS } from '../../theme';
@@ -148,6 +149,19 @@ const QuickMatchScreen = ({ navigation }) => {
     setVenueNameInput(defaultName);
     setVenueSearchResults([]);
     setVenueSearchText('');
+  };
+
+  const addTypedVenue = async (name) => {
+    try {
+      const res = await venuesAPI.create({ name, address: name });
+      setVenue(res.data);
+      setVenues(prev => [res.data, ...prev]);
+      setVenueSearchText('');
+      setVenueSearchResults([]);
+      setVenueModal(false);
+    } catch {
+      toast.error('Failed to create venue');
+    }
   };
 
   const confirmVenueFromSearch = async () => {
@@ -623,6 +637,7 @@ const QuickMatchScreen = ({ navigation }) => {
                     </ScrollView>
                   </View>
                 )}
+                {!venueSearching && <UseTypedLocation text={venueSearchText} onPress={addTypedVenue} />}
 
                 {/* Existing venues */}
                 {venues.length > 0 && (

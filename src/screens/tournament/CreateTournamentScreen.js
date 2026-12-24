@@ -12,6 +12,7 @@ import { useAuthGate } from '../../hooks/useRequireAuth';
 import { COLORS, FONTS } from '../../theme';
 import BackButton from '../../components/BackButton';
 import CurrentLocationButton from '../../components/CurrentLocationButton';
+import UseTypedLocation from '../../components/UseTypedLocation';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useToast } from '../../components/Toast';
 import { isInsufficientPoints, promptTopUp } from '../../utils/pointsPrompt';
@@ -179,6 +180,7 @@ const CreateTournamentScreen = ({ navigation }) => {
   const [locationCoords, setLocationCoords] = useState(null); // { latitude, longitude, city }
   const [locationResults, setLocationResults] = useState([]);
   const [locationSearching, setLocationSearching] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
   const [entryFee, setEntryFee] = useState('');
   const [prizePool, setPrizePool] = useState('');
   const [loading, setLoading] = useState(false);
@@ -199,6 +201,7 @@ const CreateTournamentScreen = ({ navigation }) => {
   const handleLocationChange = (text) => {
     setLocation(text);
     setLocationCoords(null);
+    setLocationOpen(true);
     if (locationTimerRef.current) clearTimeout(locationTimerRef.current);
     if (text.length < 3) { setLocationResults([]); return; }
     locationTimerRef.current = setTimeout(async () => {
@@ -215,6 +218,7 @@ const CreateTournamentScreen = ({ navigation }) => {
     setLocation(loc.display_name);
     setLocationCoords({ latitude: loc.latitude, longitude: loc.longitude, city: loc.city });
     setLocationResults([]);
+    setLocationOpen(false);
   };
 
   const formatDateForAPI = (d) => {
@@ -489,13 +493,14 @@ const CreateTournamentScreen = ({ navigation }) => {
             setLocation(loc.displayName);
             setLocationCoords({ latitude: loc.latitude, longitude: loc.longitude, city: loc.city });
             setLocationResults([]);
+            setLocationOpen(false);
           }} />
           {locationCoords && (
             <Text style={{ fontSize: 11, color: COLORS.ACCENT, marginTop: 2, marginLeft: 4 }}>
               <MaterialCommunityIcons name="check" size={11} color={COLORS.ACCENT} /> Location set ({locationCoords.city || 'coordinates saved'})
             </Text>
           )}
-          {locationResults.length > 0 && (
+          {locationOpen && location.trim().length >= 3 && (
             <View style={styles.locationDropdown}>
               {locationResults.map((loc, i) => (
                 <TouchableOpacity
@@ -508,6 +513,9 @@ const CreateTournamentScreen = ({ navigation }) => {
                   <Text style={styles.locationItemText} numberOfLines={2}>{loc.display_name}</Text>
                 </TouchableOpacity>
               ))}
+              {!locationSearching && (
+                <UseTypedLocation text={location} onPress={(value) => { setLocation(value); setLocationResults([]); setLocationOpen(false); }} />
+              )}
             </View>
           )}
         </View>

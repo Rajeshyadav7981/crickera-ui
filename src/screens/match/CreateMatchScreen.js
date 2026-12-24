@@ -11,6 +11,7 @@ import { useAuthGate } from '../../hooks/useRequireAuth';
 import { COLORS, FONTS } from '../../theme';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import CurrentLocationButton from '../../components/CurrentLocationButton';
+import UseTypedLocation from '../../components/UseTypedLocation';
 import { useToast } from '../../components/Toast';
 
 const PRIMARY = COLORS.ACCENT;
@@ -507,6 +508,19 @@ const CreateMatchScreen = ({ navigation, route }) => {
     setVenueNameInput(defaultName);
     setVenueSearchResults([]);
     setVenueSearch('');
+  };
+
+  const addTypedVenue = async (name) => {
+    try {
+      const res = await venuesAPI.create({ name, address: name });
+      setVenue(res.data);
+      setVenues(prev => [res.data, ...prev]);
+      setVenueSearch('');
+      setVenueSearchResults([]);
+      setVenueModalVisible(false);
+    } catch {
+      toast.error('Failed to create venue');
+    }
   };
 
   const confirmVenueCreate = async () => {
@@ -1038,6 +1052,7 @@ const CreateMatchScreen = ({ navigation, route }) => {
                     </ScrollView>
                   </View>
                 )}
+                {!venueSearching && <UseTypedLocation text={venueSearch} onPress={addTypedVenue} />}
 
                 {venues.length > 0 && (
                   <View>
